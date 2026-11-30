@@ -1,4 +1,4 @@
-To play games go to the game you want to play, and press download in the upper right corner, go to downloaded files and open it. 
+To play games go to the game you want to play, and press download in the upper right corner, the 3rd one after "raw", go to downloaded files and open it. 
 
 If you want a specific game, you can leave it in here:
 
@@ -9,4 +9,4 @@ To report broken games, use this link:
 https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=tr73NnhUMEuNTAQVXSUGBHrpzG-8yjhPtOgG8EqOWxtUMzFVMEZRRjlOM1pUVThYM05PQTY5N01FWS4u
 
 
-All credits for the codes to Ultimate Game Stash and GN-Math.
+All code credits to Ultimate Game Stash and GN-Math.
