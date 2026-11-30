@@ -1,3 +1,5 @@
+To play games go to the game you want to play, and press download in the upper right corner, go to downloaded files and open it. 
+
 If you want a specific game, you can leave it in here:
 
 https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=tr73NnhUMEuNTAQVXSUGBHrpzG-8yjhPtOgG8EqOWxtUOFRHRFdaVkswQUwzRzJZTDFTNE9BUDRGOS4u
