@@ -1,0 +1,7 @@
+If you want a specific game, you can leave it in here:
+
+https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=tr73NnhUMEuNTAQVXSUGBHrpzG-8yjhPtOgG8EqOWxtUOFRHRFdaVkswQUwzRzJZTDFTNE9BUDRGOS4u
+
+To report broken games, use this link: 
+
+https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=tr73NnhUMEuNTAQVXSUGBHrpzG-8yjhPtOgG8EqOWxtUMzFVMEZRRjlOM1pUVThYM05PQTY5N01FWS4u
