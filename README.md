@@ -7,3 +7,6 @@ https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=tr73NnhUMEuNTAQVXSUGBHr
 To report broken games, use this link: 
 
 https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=tr73NnhUMEuNTAQVXSUGBHrpzG-8yjhPtOgG8EqOWxtUMzFVMEZRRjlOM1pUVThYM05PQTY5N01FWS4u
+
+
+All credits for the codes to Ultimate Game Stash and GN-Math.
