@@ -1,63 +1,132 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conversor de Enlaces de Google Drive</title>
   <style>
-    body { font-family: sans-serif; padding: 30px; text-align: center; background: #1a1a1a; color: white; min-height: 100vh; margin: 0; }
-    input { width: 80%; padding: 12px; border-radius: 5px; border: none; margin-bottom: 10px; }
-    button { padding: 12px 25px; cursor: pointer; background: #00ff88; color: black; font-weight: bold; border: none; border-radius: 5px; }
-    #resultArea { display: none; margin-top: 30px; text-align: left; }
-    textarea { width: 100%; height: 400px; background: #000; color: #00ff00; font-family: monospace; padding: 10px; border: 1px solid #333; border-radius: 5px; }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #f4f4f9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .container {
+      background: #ffffff;
+      padding: 2rem;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 500px;
+    }
+    h2 {
+      margin-top: 0;
+      color: #333;
+      font-size: 1.3rem;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      box-sizing: border-box;
+      font-size: 14px;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      background-color: #0066ff;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover {
+      background-color: #0052cc;
+    }
+    .resultado-box {
+      margin-top: 20px;
+      display: none;
+    }
+    .resultado-box label {
+      font-size: 0.9rem;
+      color: #555;
+      font-weight: bold;
+    }
+    .copiar-btn {
+      background-color: #28a745;
+      margin-top: 5px;
+    }
+    .copiar-btn:hover {
+      background-color: #218838;
+    }
+    .error {
+      color: #d93025;
+      font-size: 0.9rem;
+      margin-top: 10px;
+      display: none;
+    }
   </style>
 </head>
 <body>
-  <h2>HTML Code Extractor</h2>
-  <p>Paste Google Drive Link:</p>
-  <input type="text" id="link" placeholder="https://drive.google.com/file/d/..."> 
-  <br>
-  <button onclick="fetchCode()" id="mainBtn">GET CODE</button>
-  
-  <div id="resultArea">
-    <div class="top-bar">
-      <span>Preview:</span>
-      <button onclick="copyToClipboard()" id="copyBtn" style="background: #4285f4; color: white; padding: 8px 20px;">COPY ALL</button>
-    </div>
-    <textarea id="codeBox" readonly></textarea>
-  </div>
-  <p id="status" style="margin-top: 10px; color: #888;"></p>
 
-  <script>
-    function fetchCode() {
-      var val = document.getElementById("link").value;
-      var id = val.match(/[-\w]{25,}/);
-      var btn = document.getElementById("mainBtn");
-      if (!id) { alert("Invalid Drive Link!"); return; }
+<div class="container">
+  <h2>Convertir enlace de Google Drive a Vista Limpia</h2>
+  
+  <input type="text" id="driveInput" placeholder="Pega aquí el enlace de Google Drive...">
+  <button onclick="convertirEnlace()">Generar Enlace Limpio</button>
+  
+  <p class="error" id="mensajeError">No se encontró un ID válido de Google Drive en ese enlace.</p>
+
+  <div class="resultado-box" id="resultadoBox">
+    <label for="resultadoOutput">Enlace directo (Plain Text):</label>
+    <input type="text" id="resultadoOutput" readonly>
+    <button class="copiar-btn" onclick="copiarEnlace()">Copiar Enlace</button>
+  </div>
+</div>
+
+<script>
+  function convertirEnlace() {
+    const input = document.getElementById('driveInput').value.trim();
+    const errorMsg = document.getElementById('mensajeError');
+    const resultadoBox = document.getElementById('resultadoBox');
+    const output = document.getElementById('resultadoOutput');
+
+    // Expresión regular para extraer el ID de diferentes formatos de enlaces de Drive
+    const regex = /(?:\/d\/|id=|folders\/)([a-zA-Z0-9_-]{25,})/;
+    const match = input.match(regex);
+
+    if (match && match[1]) {
+      const fileId = match[1];
+      // Genera el formato de vista limpia
+      output.value = `https://drive.google.com/uc?export=view&id=${fileId}`;
       
-      btn.innerText = "Loading...";
-      google.script.run
-        .withSuccessHandler(function(code) {
-          document.getElementById("codeBox").value = code;
-          document.getElementById("resultArea").style.display = "block";
-          btn.innerText = "GET CODE";
-          document.getElementById("status").innerText = "Code loaded below.";
-        })
-        .withFailureHandler(function(err) {
-          btn.innerText = "GET CODE";
-          alert("Error: " + err.message);
-        })
-        .getFileContent(id[0]);
+      errorMsg.style.display = 'none';
+      resultadoBox.style.display = 'block';
+    } else {
+      errorMsg.style.display = 'block';
+      resultadoBox.style.display = 'none';
     }
+  }
+
+  function copiarEnlace() {
+    const output = document.getElementById('resultadoOutput');
+    output.select();
+    output.setSelectionRange(0, 99999); // Para dispositivos móviles
+    navigator.clipboard.writeText(output.value);
     
-    function copyToClipboard() {
-      var copyText = document.getElementById("codeBox");
-      var btn = document.getElementById("copyBtn");
-      copyText.select();
-      navigator.clipboard.writeText(copyText.value).then(() => {
-        btn.innerText = "COPIED!";
-        setTimeout(() => { btn.innerText = "COPY ALL"; }, 2000);
-      });
-    }
-  </script>
+    const btn = document.querySelector('.copiar-btn');
+    const textoOriginal = btn.innerText;
+    btn.innerText = '¡Copiado!';
+    setTimeout(() => btn.innerText = textoOriginal, 2000);
+  }
+</script>
+
 </body>
 </html>
