@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal de Juegos</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background-color: #0f172a; color: #f8fafc; min-height: 100vh; }
+
+    /* Barra superior y buscador */
+    header {
+      background-color: #1e293b;
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      border-bottom: 1px solid #334155;
+    }
+    h1 { font-size: 1.5rem; color: #38bdf8; }
+    #buscador {
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background-color: #0f172a;
+      color: white;
+      width: 100%;
+      max-width: 300px;
+      outline: none;
+    }
+    #buscador:focus { border-color: #38bdf8; }
+
+    /* Cuadrícula de juegos */
+    #contenedor-juegos {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 20px;
+      padding: 30px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .tarjeta {
+      background-color: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 25px 15px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s, background-color 0.2s;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 110px;
+    }
+    .tarjeta:hover {
+      transform: translateY(-5px);
+      border-color: #38bdf8;
+      background-color: #273549;
+    }
+    .tarjeta span {
+      font-size: 1.1rem;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    /* Vista del juego abierto */
+    #visor-juego {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      background-color: #000;
+      z-index: 1000;
+      flex-direction: column;
+    }
+    #barra-juego {
+      background-color: #1e293b;
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn {
+      background-color: #38bdf8;
+      color: #0f172a;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn:hover { background-color: #7dd3fc; }
+    .btn-cerrar { background-color: #ef4444; color: white; }
+    .btn-cerrar:hover { background-color: #f87171; }
+    iframe { flex-grow: 1; width: 100%; border: none; }
+    #estado { text-align: center; padding: 40px; color: #94a3b8; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Mis Juegos</h1>
+    <input type="text" id="buscador" placeholder="Buscar juego...">
+  </header>
+
+  <div id="estado">Cargando juegos desde GitHub...</div>
+  <main id="contenedor-juegos"></main>
+
+  <!-- Pantalla donde corre el juego -->
+  <div id="visor-juego">
+    <div id="barra-juego">
+      <button class="btn btn-cerrar" onclick="cerrarJuego()">← Volver</button>
+      <strong id="titulo-juego-actual">Juego</strong>
+      <button class="btn" onclick="pantallaCompleta()">Pantalla Completa</button>
+    </div>
+    <iframe id="marco-juego" src="" allowfullscreen></iframe>
+  </div>
+
+  <script>
+    const USUARIO = "Nauj-PP";
+    const REPO = "Games-html";
+    const contenedor = document.getElementById("contenedor-juegos");
+    const estado = document.getElementById("estado");
+    const buscador = document.getElementById("buscador");
+    let listaJuegos = [];
+
+    async function cargarJuegos() {
+      try {
+        const respuesta = await fetch(`https://api.github.com/repos/${USUARIO}/${REPO}/contents/`);
+        if (!respuesta.ok) throw new Error("No se pudo conectar con GitHub");
+        
+        const archivos = await respuesta.json();
+
+        // Filtrar solo archivos .html e ignorar index.html
+        listaJuegos = archivos
+          .filter(archivo => archivo.name.endsWith(".html") && archivo.name.toLowerCase() !== "index.html")
+          .map(archivo => ({
+            nombreLimpio: archivo.name.replace(/\.html$/i, ""), // Quita el .html
+            archivoOriginal: archivo.name
+          }));
+
+        estado.style.display = "none";
+        mostrarJuegos(listaJuegos);
+      } catch (error) {
+        estado.textContent = "Error al cargar los juegos. Asegúrate de que el repositorio sea público.";
+        console.error(error);
+      }
+    }
+
+    function mostrarJuegos(juegos) {
+      contenedor.innerHTML = "";
+      juegos.forEach(juego => {
+        const tarjeta = document.createElement("div");
+        tarjeta.className = "tarjeta";
+        tarjeta.innerHTML = `<span>${juego.nombreLimpio}</span>`;
+        tarjeta.onclick = () => abrirJuego(juego);
+        contenedor.appendChild(tarjeta);
+      });
+    }
+
+    function abrirJuego(juego) {
+      document.getElementById("titulo-juego-actual").textContent = juego.nombreLimpio;
+      // Carga el archivo directamente desde GitHub Pages (o ruta relativa)
+      document.getElementById("marco-juego").src = juego.archivoOriginal;
+      document.getElementById("visor-juego").style.display = "flex";
+    }
+
+    function cerrarJuego() {
+      document.getElementById("visor-juego").style.display = "none";
+      document.getElementById("marco-juego").src = ""; // Detiene el sonido/proceso del juego
+    }
+
+    function pantallaCompleta() {
+      const iframe = document.getElementById("marco-juego");
+      if (iframe.requestFullscreen) iframe.requestFullscreen();
+    }
+
+    // Filtro del buscador en tiempo real
+    buscador.addEventListener("input", (e) => {
+      const texto = e.target.value.toLowerCase();
+      const filtrados = listaJuegos.filter(j => j.nombreLimpio.toLowerCase().includes(texto));
+      mostrarJuegos(filtrados);
+    });
+
+    cargarJuegos();
+  </script>
+</body>
+</html>
