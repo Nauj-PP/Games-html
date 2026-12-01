@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Game Arcade | Launcher</title>
+  <title>Arcade Hub | Launcher</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -11,15 +11,20 @@
     :root {
       --bg-base: #090d16;
       --bg-surface: #111827;
-      --bg-card: rgba(30, 41, 59, 0.55);
-      --bg-card-hover: rgba(30, 41, 59, 0.9);
-      --border-subtle: rgba(148, 163, 184, 0.12);
-      --border-accent: rgba(56, 189, 248, 0.5);
+      --bg-card: rgba(30, 41, 59, 0.58);
+      --bg-card-hover: rgba(30, 41, 59, 0.92);
+      --border-subtle: rgba(148, 163, 184, 0.14);
       --accent-primary: #38bdf8;
       --accent-secondary: #818cf8;
+      --accent-glow: rgba(56, 189, 248, 0.25);
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
       --danger: #ef4444;
+
+      /* Customizable UI variables */
+      --card-min-width: 245px;
+      --card-min-height: 165px;
+      --title-font-size: 1.25rem;
     }
 
     * {
@@ -31,9 +36,9 @@
 
     body {
       background-color: var(--bg-base);
-      background-image: 
-        radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.08) 0%, transparent 45%),
-        radial-gradient(circle at 85% 10%, rgba(129, 140, 248, 0.08) 0%, transparent 45%);
+      background-image:
+        radial-gradient(circle at 15% 0%, var(--accent-glow) 0%, transparent 45%),
+        radial-gradient(circle at 85% 10%, rgba(129, 140, 248, 0.09) 0%, transparent 45%);
       color: var(--text-main);
       min-height: 100vh;
       display: flex;
@@ -45,21 +50,21 @@
       position: sticky;
       top: 0;
       z-index: 100;
-      background: rgba(9, 13, 22, 0.8);
+      background: rgba(9, 13, 22, 0.84);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border-subtle);
-      padding: 16px 32px;
+      padding: 14px 32px;
     }
 
     .nav-container {
-      max-width: 1360px;
+      max-width: 1400px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 20px;
+      gap: 16px;
     }
 
     .brand {
@@ -69,14 +74,14 @@
     }
 
     .brand-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
       background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 15px rgba(56, 189, 248, 0.25);
+      box-shadow: 0 4px 16px var(--accent-glow);
     }
 
     .brand-icon svg {
@@ -95,40 +100,45 @@
     }
 
     .badge {
-      background: rgba(56, 189, 248, 0.12);
+      background: color-mix(in srgb, var(--accent-primary) 14%, transparent);
       color: var(--accent-primary);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 4px 10px;
+      border: 1px solid color-mix(in srgb, var(--accent-primary) 30%, transparent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 11px;
       border-radius: 999px;
-      letter-spacing: 0.02em;
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     /* Search Input */
     .search-wrapper {
       position: relative;
-      width: 100%;
-      max-width: 340px;
+      width: 280px;
     }
 
     .search-wrapper svg {
       position: absolute;
-      left: 14px;
+      left: 13px;
       top: 50%;
       transform: translateY(-50%);
-      width: 18px;
-      height: 18px;
+      width: 17px;
+      height: 17px;
       color: var(--text-muted);
       pointer-events: none;
     }
 
     #search-input {
       width: 100%;
-      padding: 11px 16px 11px 42px;
+      padding: 10px 14px 10px 40px;
       border-radius: 10px;
       border: 1px solid var(--border-subtle);
-      background-color: rgba(17, 24, 39, 0.85);
+      background-color: rgba(17, 24, 39, 0.9);
       color: var(--text-main);
       font-size: 0.9rem;
       transition: all 0.2s ease;
@@ -141,16 +151,142 @@
 
     #search-input:focus {
       border-color: var(--accent-primary);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
-      background-color: #111827;
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(17, 24, 39, 0.9);
+      color: var(--text-main);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .icon-btn:hover, .icon-btn.active {
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+      background: rgba(30, 41, 59, 0.95);
+    }
+
+    .icon-btn svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    /* Customize Drawer / Panel */
+    #customize-panel {
+      display: none;
+      max-width: 1400px;
+      margin: 14px auto 0;
+      background: rgba(17, 24, 39, 0.96);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 18px 22px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+    }
+
+    #customize-panel.open {
+      display: block;
+    }
+
+    .customize-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 20px;
+      align-items: center;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .control-label span.val {
+      color: var(--accent-primary);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-primary);
+      cursor: pointer;
+    }
+
+    .color-swatches {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    .swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .swatch:hover {
+      transform: scale(1.12);
+    }
+
+    .swatch.selected {
+      border-color: #ffffff;
+      transform: scale(1.12);
+    }
+
+    #custom-color-picker {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .reset-link {
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      align-self: flex-start;
+    }
+
+    .reset-link:hover {
+      color: var(--text-main);
+      border-color: var(--accent-primary);
     }
 
     /* Main Content Area */
     .main-wrapper {
-      max-width: 1360px;
+      max-width: 1400px;
       width: 100%;
       margin: 0 auto;
-      padding: 36px 32px;
+      padding: 32px;
       flex-grow: 1;
     }
 
@@ -158,7 +294,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
 
     .section-title {
@@ -172,7 +308,7 @@
     /* Game Grid */
     #games-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(var(--card-min-width), 1fr));
       gap: 20px;
     }
 
@@ -180,14 +316,14 @@
       position: relative;
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
-      border-radius: 14px;
+      border-radius: 15px;
       padding: 20px;
       cursor: pointer;
-      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 145px;
+      min-height: var(--card-min-height);
       overflow: hidden;
     }
 
@@ -198,14 +334,14 @@
       height: 3px;
       background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
       opacity: 0;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.22s ease;
     }
 
     .game-card:hover {
       transform: translateY(-4px);
       background: var(--bg-card-hover);
-      border-color: var(--border-accent);
-      box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.6), 0 0 20px rgba(56, 189, 248, 0.08);
+      border-color: var(--accent-primary);
+      box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.65), 0 0 22px var(--accent-glow);
     }
 
     .game-card:hover::before {
@@ -215,37 +351,70 @@
     .card-top {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
+      align-items: center;
+      gap: 8px;
       margin-bottom: 16px;
     }
 
     .game-avatar {
-      width: 42px;
-      height: 42px;
-      border-radius: 10px;
-      background: rgba(56, 189, 248, 0.1);
-      border: 1px solid rgba(56, 189, 248, 0.2);
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      background: color-mix(in srgb, var(--accent-primary) 13%, transparent);
+      border: 1px solid color-mix(in srgb, var(--accent-primary) 28%, transparent);
       color: var(--accent-primary);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 700;
-      font-size: 1rem;
-      letter-spacing: 0.05em;
+      font-weight: 800;
+      font-size: 1.05rem;
+      flex-shrink: 0;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .download-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .download-btn:hover {
+      color: var(--text-main);
+      border-color: var(--accent-primary);
+      background: rgba(51, 65, 85, 0.95);
+      transform: scale(1.06);
+    }
+
+    .download-btn svg {
+      width: 16px;
+      height: 16px;
     }
 
     .play-pill {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 5px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      background: rgba(15, 23, 42, 0.7);
-      padding: 5px 10px;
-      border-radius: 8px;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-main);
+      background: rgba(15, 23, 42, 0.8);
+      padding: 7px 12px;
+      border-radius: 9px;
       border: 1px solid var(--border-subtle);
-      transition: all 0.2s ease;
+      transition: all 0.18s ease;
     }
 
     .game-card:hover .play-pill {
@@ -254,11 +423,17 @@
       border-color: var(--accent-primary);
     }
 
+    .play-pill svg {
+      width: 13px;
+      height: 13px;
+    }
+
     .game-title {
-      font-size: 1.05rem;
-      font-weight: 600;
+      font-size: var(--title-font-size);
+      font-weight: 700;
       color: var(--text-main);
-      line-height: 1.35;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
       word-break: break-word;
     }
 
@@ -275,9 +450,9 @@
     }
 
     .spinner {
-      width: 32px;
-      height: 32px;
-      border: 3px solid rgba(56, 189, 248, 0.15);
+      width: 34px;
+      height: 34px;
+      border: 3px solid color-mix(in srgb, var(--accent-primary) 20%, transparent);
       border-top-color: var(--accent-primary);
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
@@ -295,12 +470,6 @@
       background-color: #000;
       z-index: 1000;
       flex-direction: column;
-      animation: fadeIn 0.2s ease;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
     }
 
     #viewer-toolbar {
@@ -311,16 +480,18 @@
       justify-content: space-between;
       align-items: center;
       gap: 16px;
+      flex-wrap: wrap;
     }
 
     .toolbar-left, .toolbar-right {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     #current-game-title {
-      font-size: 1rem;
+      font-size: 1.1rem;
       font-weight: 700;
       color: var(--text-main);
     }
@@ -330,7 +501,7 @@
       align-items: center;
       gap: 7px;
       padding: 8px 14px;
-      border-radius: 8px;
+      border-radius: 9px;
       font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
@@ -344,9 +515,9 @@
     }
 
     .btn-back {
-      background: rgba(239, 68, 68, 0.12);
+      background: rgba(239, 68, 68, 0.14);
       color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.25);
+      border-color: rgba(239, 68, 68, 0.28);
     }
 
     .btn-back:hover {
@@ -355,14 +526,14 @@
     }
 
     .btn-secondary {
-      background: rgba(30, 41, 59, 0.8);
+      background: rgba(30, 41, 59, 0.85);
       color: var(--text-main);
       border-color: var(--border-subtle);
     }
 
     .btn-secondary:hover {
       background: #334155;
-      border-color: rgba(148, 163, 184, 0.3);
+      border-color: var(--accent-primary);
     }
 
     .btn-primary {
@@ -371,7 +542,7 @@
     }
 
     .btn-primary:hover {
-      background: #7dd3fc;
+      filter: brightness(1.1);
     }
 
     iframe {
@@ -383,9 +554,9 @@
 
     @media (max-width: 640px) {
       header { padding: 14px 18px; }
-      .main-wrapper { padding: 24px 18px; }
-      .search-wrapper { max-width: 100%; }
-      #games-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
+      .main-wrapper { padding: 22px 18px; }
+      .search-wrapper { width: 100%; }
+      #games-grid { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 14px; }
     }
   </style>
 </head>
@@ -396,23 +567,90 @@
       <div class="brand">
         <div class="brand-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="6" y1="12" x2="10" y2="12"></line>
-            <line x1="8" y1="10" x2="8" y2="14"></line>
-            <line x1="15" y1="13" x2="15.01" y2="13"></line>
-            <line x1="18" y1="11" x2="18.01" y2="11"></line>
             <rect x="2" y="6" width="20" height="12" rx="4"></rect>
+            <path d="M6 12h4M8 10v4"></path>
+            <circle cx="15.5" cy="11.5" r="1" fill="currentColor"></circle>
+            <circle cx="18" cy="13" r="1" fill="currentColor"></circle>
           </svg>
         </div>
         <h1>ARCADE HUB</h1>
         <span class="badge" id="game-count">0 Games</span>
       </div>
 
-      <div class="search-wrapper">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
-        <input type="text" id="search-input" placeholder="Search library..." autocomplete="off">
+      <div class="nav-controls">
+        <div class="search-wrapper">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="search-input" placeholder="Search games..." autocomplete="off">
+        </div>
+
+        <button class="icon-btn" id="customize-toggle" onclick="toggleCustomizePanel()" title="Customize Interface">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="21" x2="4" y2="14"></line>
+            <line x1="4" y1="10" x2="4" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12" y2="3"></line>
+            <line x1="20" y1="21" x2="20" y2="16"></line>
+            <line x1="20" y1="12" x2="20" y2="3"></line>
+            <line x1="1" y1="14" x2="7" y2="14"></line>
+            <line x1="9" y1="8" x2="15" y2="8"></line>
+            <line x1="17" y1="16" x2="23" y2="16"></line>
+          </svg>
+          <span>Customize</span>
+        </button>
+
+        <button class="icon-btn active" id="sound-toggle" onclick="toggleSound()" title="Toggle UI Sound Effects">
+          <svg id="sound-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <span id="sound-label">SFX On</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Customization Drawer -->
+    <div id="customize-panel">
+      <div class="customize-grid">
+        <div class="control-group">
+          <div class="control-label">
+            <span>Title Size</span>
+            <span class="val" id="title-size-val">20px</span>
+          </div>
+          <input type="range" id="title-size-slider" min="16" max="30" value="20" oninput="updateTitleSize(this.value)">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Card Size</span>
+            <span class="val" id="card-size-val">245px</span>
+          </div>
+          <input type="range" id="card-size-slider" min="180" max="360" step="5" value="245" oninput="updateCardSize(this.value)">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Accent Color</span>
+          </div>
+          <div class="color-swatches">
+            <button class="swatch selected" style="background:#38bdf8" onclick="setAccentColor('#38bdf8', this)" title="Sky Blue"></button>
+            <button class="swatch" style="background:#a855f7" onclick="setAccentColor('#a855f7', this)" title="Purple"></button>
+            <button class="swatch" style="background:#22c55e" onclick="setAccentColor('#22c55e', this)" title="Emerald"></button>
+            <button class="swatch" style="background:#f97316" onclick="setAccentColor('#f97316', this)" title="Orange"></button>
+            <button class="swatch" style="background:#ec4899" onclick="setAccentColor('#ec4899', this)" title="Pink"></button>
+            <input type="color" id="custom-color-picker" value="#38bdf8" oninput="setAccentColor(this.value)" title="Custom Color">
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Presets</span>
+          </div>
+          <button class="reset-link" onclick="resetCustomization()">Reset to Default</button>
+        </div>
       </div>
     </div>
   </header>
@@ -445,7 +683,15 @@
       </div>
 
       <div class="toolbar-right">
-        <button class="btn btn-secondary" onclick="reloadGame()" title="Restart Game">
+        <button class="btn btn-secondary" id="viewer-download-btn" onclick="downloadCurrentGame()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          Download
+        </button>
+        <button class="btn btn-secondary" onclick="reloadGame()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="23 4 23 10 17 10"></polyline>
             <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
@@ -477,10 +723,168 @@
     const gameFrame = document.getElementById("game-frame");
 
     let gamesList = [];
+    let currentGame = null;
+    let soundEnabled = true;
+    let audioCtx = null;
 
-    // Generate clean 2-letter monogram for each game card
+    /* --- Web Audio API Sound Effects --- */
+    function playSound(type = "click") {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        const now = audioCtx.currentTime;
+
+        if (type === "hover") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(680, now + 0.045);
+          gain.gain.setValueAtTime(0.03, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+          osc.start(now);
+          osc.stop(now + 0.05);
+        } else if (type === "launch") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(360, now);
+          osc.frequency.exponentialRampToValueAtTime(740, now + 0.14);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+          osc.start(now);
+          osc.stop(now + 0.16);
+        } else if (type === "close") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(540, now);
+          osc.frequency.exponentialRampToValueAtTime(260, now + 0.12);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+          osc.start(now);
+          osc.stop(now + 0.14);
+        } else if (type === "download") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(600, now);
+          osc.frequency.setValueAtTime(880, now + 0.07);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.start(now);
+          osc.stop(now + 0.17);
+        } else {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(460, now);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.start(now);
+          osc.stop(now + 0.065);
+        }
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById("sound-toggle");
+      const label = document.getElementById("sound-label");
+      const icon = document.getElementById("sound-icon");
+
+      btn.classList.toggle("active", soundEnabled);
+      label.textContent = soundEnabled ? "SFX On" : "SFX Off";
+
+      if (soundEnabled) {
+        icon.innerHTML = `
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        `;
+        playSound("click");
+      } else {
+        icon.innerHTML = `
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        `;
+      }
+    }
+
+    /* --- Customization Controls (Saved in localStorage) --- */
+    function toggleCustomizePanel() {
+      playSound("click");
+      const panel = document.getElementById("customize-panel");
+      const btn = document.getElementById("customize-toggle");
+      const isOpen = panel.classList.toggle("open");
+      btn.classList.toggle("active", isOpen);
+    }
+
+    function updateTitleSize(px, save = true) {
+      document.documentElement.style.setProperty("--title-font-size", `${px}px`);
+      document.getElementById("title-size-val").textContent = `${px}px`;
+      document.getElementById("title-size-slider").value = px;
+      if (save) localStorage.setItem("arcade_title_size", px);
+    }
+
+    function updateCardSize(px, save = true) {
+      document.documentElement.style.setProperty("--card-min-width", `${px}px`);
+      const height = Math.round(Number(px) * 0.68);
+      document.documentElement.style.setProperty("--card-min-height", `${height}px`);
+      document.getElementById("card-size-val").textContent = `${px}px`;
+      document.getElementById("card-size-slider").value = px;
+      if (save) localStorage.setItem("arcade_card_size", px);
+    }
+
+    function setAccentColor(hex, swatchEl = null, save = true) {
+      document.documentElement.style.setProperty("--accent-primary", hex);
+      document.documentElement.style.setProperty("--accent-glow", `${hex}40`);
+      document.getElementById("custom-color-picker").value = hex;
+
+      document.querySelectorAll(".swatch").forEach(s => s.classList.remove("selected"));
+      if (swatchEl) {
+        swatchEl.classList.add("selected");
+      } else {
+        document.querySelectorAll(".swatch").forEach(s => {
+          if (s.style.backgroundColor && rgbToHex(s.style.backgroundColor).toLowerCase() === hex.toLowerCase()) {
+            s.classList.add("selected");
+          }
+        });
+      }
+      if (save) localStorage.setItem("arcade_accent_color", hex);
+    }
+
+    function rgbToHex(rgb) {
+      const match = rgb.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);
+      if (!match) return rgb;
+      return "#" + [1, 2, 3].map(i => Number(match[i]).toString(16).padStart(2, "0")).join("");
+    }
+
+    function resetCustomization() {
+      playSound("click");
+      localStorage.removeItem("arcade_title_size");
+      localStorage.removeItem("arcade_card_size");
+      localStorage.removeItem("arcade_accent_color");
+      updateTitleSize(20, false);
+      updateCardSize(245, false);
+      setAccentColor("#38bdf8", document.querySelector(".swatch"), false);
+    }
+
+    function loadSavedPreferences() {
+      const savedTitle = localStorage.getItem("arcade_title_size");
+      const savedCard = localStorage.getItem("arcade_card_size");
+      const savedColor = localStorage.getItem("arcade_accent_color");
+
+      if (savedTitle) updateTitleSize(savedTitle, false);
+      if (savedCard) updateCardSize(savedCard, false);
+      if (savedColor) setAccentColor(savedColor, null, false);
+    }
+
+    /* --- GitHub Games Loader --- */
     function getMonogram(name) {
-      const words = name.replace(/([a-z])([A-Z])/g, '$1 $2').trim().split(/[\s-_]+/);
+      const words = name.replace(/([a-z])([A-Z])/g, "$1 $2").trim().split(/[\s-_]+/);
       if (words.length >= 2) {
         return (words[0][0] + words[1][0]).toUpperCase();
       }
@@ -498,12 +902,13 @@
           .filter(file => file.name.endsWith(".html") && file.name.toLowerCase() !== "index.html")
           .map(file => ({
             cleanName: file.name.replace(/\.html$/i, ""),
-            fileName: file.name
+            fileName: file.name,
+            downloadUrl: file.download_url
           }))
           .sort((a, b) => a.cleanName.localeCompare(b.cleanName));
 
         statusMessage.style.display = "none";
-        gameCountBadge.textContent = `${gamesList.length} ${gamesList.length === 1 ? 'Game' : 'Games'}`;
+        gameCountBadge.textContent = `${gamesList.length} ${gamesList.length === 1 ? "Game" : "Games"}`;
         renderGames(gamesList);
       } catch (error) {
         statusMessage.innerHTML = `<span>Unable to load library. Please check your connection or repository visibility.</span>`;
@@ -525,24 +930,66 @@
       games.forEach(game => {
         const card = document.createElement("div");
         card.className = "game-card";
+        card.onmouseenter = () => playSound("hover");
+
         card.innerHTML = `
           <div class="card-top">
             <div class="game-avatar">${getMonogram(game.cleanName)}</div>
-            <div class="play-pill">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
-                <polygon points="5 3 19 12 5 21 5 3"></polygon>
-              </svg>
-              Play
+            <div class="card-actions">
+              <button class="download-btn" title="Download ${game.fileName}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+              </button>
+              <div class="play-pill">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+                Play
+              </div>
             </div>
           </div>
           <div class="game-title">${game.cleanName}</div>
         `;
+
+        const dlBtn = card.querySelector(".download-btn");
+        dlBtn.onclick = (e) => {
+          e.stopPropagation();
+          downloadGame(game);
+        };
+
         card.onclick = () => launchGame(game);
         grid.appendChild(card);
       });
     }
 
+    async function downloadGame(game) {
+      playSound("download");
+      try {
+        const res = await fetch(game.fileName);
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = game.fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      } catch (err) {
+        window.open(game.downloadUrl || game.fileName, "_blank");
+      }
+    }
+
+    function downloadCurrentGame() {
+      if (currentGame) downloadGame(currentGame);
+    }
+
     function launchGame(game) {
+      playSound("launch");
+      currentGame = game;
       document.getElementById("current-game-title").textContent = game.cleanName;
       gameFrame.src = game.fileName;
       document.getElementById("game-viewer").style.display = "flex";
@@ -550,18 +997,22 @@
     }
 
     function closeGame() {
+      playSound("close");
       document.getElementById("game-viewer").style.display = "none";
       gameFrame.src = "";
+      currentGame = null;
       document.body.style.overflow = "";
     }
 
     function reloadGame() {
+      playSound("click");
       if (gameFrame.src) {
         gameFrame.src = gameFrame.src;
       }
     }
 
     function toggleFullscreen() {
+      playSound("click");
       if (gameFrame.requestFullscreen) {
         gameFrame.requestFullscreen();
       } else if (gameFrame.webkitRequestFullscreen) {
@@ -569,20 +1020,19 @@
       }
     }
 
-    // Real-time search filter
     searchInput.addEventListener("input", (e) => {
       const query = e.target.value.toLowerCase();
       const filtered = gamesList.filter(g => g.cleanName.toLowerCase().includes(query));
       renderGames(filtered);
     });
 
-    // Close game on Escape key
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && document.getElementById("game-viewer").style.display === "flex") {
         closeGame();
       }
     });
 
+    loadSavedPreferences();
     fetchGames();
   </script>
 </body>
