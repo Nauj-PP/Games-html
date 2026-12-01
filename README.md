@@ -1,4 +1,4 @@
-To play games go to the game you want to play, and press download in the upper right corner, the 3rd one after "raw", go to downloaded files and open it.
+To play games go to the game you want to play, and press download in the upper right corner, the 3rd one after "raw", go to downloaded files and open it. Once you open the game, you can save it in your browser.
 
 If you want a specific game, you can leave it in here:
 
