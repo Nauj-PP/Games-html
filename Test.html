@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vortex Games</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* --- THEME VARIABLES --- */
+    :root {
+      --accent: #3b82f6; 
+      --accent-hover: #2563eb;
+      --bg-main: #f4f6f8;
+      --bg-header: rgba(255, 255, 255, 0.85);
+      --bg-card: #ffffff;
+      --bg-panel: #ffffff;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --border-color: #e5e7eb;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+      --shadow-lg: 0 10px 25px -5px rgba(0,0,0,0.1);
+      --shadow-header: 0 4px 6px -1px rgba(0,0,0,0.05);
+      --overlay-bg: rgba(255, 255, 255, 0.95);
+      --card-size: 220px; /* Added for personalization */
+    }
+
+    [data-theme="dark"] {
+      --bg-main: #0f172a;
+      --bg-header: rgba(15, 23, 42, 0.85);
+      --bg-card: #1e293b;
+      --bg-panel: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
+      --shadow-lg: 0 10px 25px -5px rgba(0,0,0,0.5);
+      --shadow-header: 0 4px 20px rgba(0,0,0,0.4);
+      --overlay-bg: rgba(15, 23, 42, 0.95);
+    }
+
+    /* --- PERSONALIZED SCROLLBAR --- */
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-main);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--accent);
+      border-radius: 10px;
+      border: 2px solid var(--bg-main);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent-hover);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0; padding: 0;
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      transition: background-color 0.3s ease, color 0.3s ease;
+      overflow-x: hidden;
+    }
+
+    /* --- ANIMATION CANVAS --- */
+    #vortex-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* --- TOP HEADER --- */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 40px;
+      background-color: var(--bg-header);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow-header);
+      border-bottom: 1px solid var(--border-color);
+      transition: opacity 0.3s ease;
+    }
+
+    .header-left, .header-right { display: flex; align-items: center; gap: 20px; flex: 1; }
+    .header-right { justify-content: flex-end; }
+    .header-center { flex: 1; text-align: center; }
+
+    .brand-container { display: flex; flex-direction: column; align-items: center; }
+    .brand {
+      font-size: 2.2rem; font-weight: 900; margin: 0; letter-spacing: -1px;
+      background: linear-gradient(135deg, var(--text-main) 0%, var(--accent) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      display: inline-block;
+    }
+    #game-count { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-top: -5px; }
+
+    .icon-btn {
+      background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main);
+      width: 45px; height: 45px; border-radius: 12px; cursor: pointer;
+      display: flex; justify-content: center; align-items: center; font-size: 1.2rem;
+      transition: all 0.2s; position: relative;
+    }
+    .icon-btn:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+
+    .badge {
+      position: absolute; top: -4px; right: -4px; background: #ef4444;
+      width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--bg-header); display: none;
+    }
+
+    .search-wrapper { position: relative; width: 100%; max-width: 300px; display: flex; gap: 10px; }
+    .search-input-container { position: relative; flex: 1; }
+    .search-input-container i { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+    
+    #search-bar {
+      width: 100%; padding: 12px 16px 12px 45px; border-radius: 12px; border: 1px solid var(--border-color);
+      background: var(--bg-card); color: var(--text-main); font-size: 0.95rem; outline: none; transition: all 0.3s ease;
+    }
+    #search-bar:focus { border-color: var(--accent); }
+
+    /* --- HIGHLIGHTING --- */
+    .highlight { color: var(--accent); font-weight: 900; }
+
+    /* --- SECTIONS --- */
+    #recent-section, #fav-section { margin-bottom: 40px; display: none; }
+    .section-title { font-size: 1.2rem; font-weight: 800; margin-bottom: 15px; display: flex; align-items: center; justify-content: space-between; color: var(--accent); }
+    .clear-history { font-size: 0.7rem; color: var(--text-muted); cursor: pointer; text-transform: uppercase; letter-spacing: 1px; }
+    .clear-history:hover { color: #ef4444; }
+
+    /* --- GRID --- */
+    main { padding: 40px; max-width: 1400px; margin: 0 auto; width: 100%; }
+    #game-grid, #recent-grid, #fav-grid { 
+      display: grid; 
+      grid-template-columns: repeat(auto-fill, minmax(var(--card-size), 1fr)); /* Updated for scaling */
+      gap: 25px; 
+    }
+
+    .game-card {
+      background: var(--bg-card); border-radius: 16px; overflow: hidden;
+      border: 1px solid var(--border-color); box-shadow: var(--shadow-sm);
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); cursor: pointer;
+      perspective: 1000px;
+      opacity: 0; transform: translateY(20px);
+    }
+    .game-card.visible { opacity: 1; transform: translateY(0); }
+
+    .game-card:hover { 
+      transform: translateY(-8px) rotateX(2deg) rotateY(2deg); 
+      box-shadow: 0 10px 25px -5px var(--accent); 
+      border-color: var(--accent); 
+    }
+
+    /* --- SKELETON LOADER --- */
+    .skeleton {
+      background: var(--bg-card);
+      height: 210px;
+      border-radius: 16px;
+      border: 1px solid var(--border-color);
+      position: relative;
+      overflow: hidden;
+    }
+    .skeleton::after {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+      animation: loading 1.5s infinite;
+    }
+    @keyframes loading {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    .game-img-wrapper { position: relative; width: 100%; height: 150px; background: var(--border-color); overflow: hidden; }
+    .game-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+    .game-card:hover .game-img { transform: scale(1.05); }
+
+    .play-overlay {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.4); display: flex; justify-content: center; align-items: center;
+      opacity: 0; transition: opacity 0.3s ease;
+    }
+    .game-card:hover .play-overlay { opacity: 1; }
+    
+    .play-btn-icon {
+      background: var(--accent); color: white; width: 50px; height: 50px; border-radius: 50%;
+      display: flex; justify-content: center; align-items: center; font-size: 1.2rem; transform: scale(0.8); transition: transform 0.3s ease;
+    }
+    .game-card:hover .play-btn-icon { transform: scale(1); }
+
+    /* FAVORITE STAR */
+    .fav-star {
+        position: absolute; top: 10px; right: 10px; z-index: 10;
+        color: rgba(255,255,255,0.5); font-size: 1.2rem; transition: 0.2s;
+    }
+    .fav-star.active { color: #facc15; }
+    .fav-star:hover { transform: scale(1.2); color: #facc15; }
+
+    .game-info {
+      padding: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      color: var(--text-main); text-align: center;
+    }
+
+    /* --- BACK TO TOP BUTTON --- */
+    #back-to-top {
+      position: fixed; bottom: 30px; right: 30px; 
+      width: 50px; height: 50px; border-radius: 15px;
+      background: var(--accent); color: white; border: none;
+      cursor: pointer; display: flex; justify-content: center; align-items: center;
+      font-size: 1.2rem; z-index: 1000; box-shadow: var(--shadow-lg);
+      transition: all 0.3s ease;
+      opacity: 0;
+      visibility: hidden;
+    }
+    #back-to-top:hover { transform: translateY(-5px); background: var(--accent-hover); }
+
+    /* --- POPUP PANELS --- */
+    .panel {
+      position: fixed; top: 80px; background: var(--bg-panel); border: 1px solid var(--border-color);
+      border-radius: 16px; padding: 24px; box-shadow: var(--shadow-lg); z-index: 500; display: none; width: 320px;
+    }
+    #settings-panel { right: 40px; }
+    #updates-panel { left: 40px; }
+
+    .panel-header {
+      font-size: 1.2rem; font-weight: 700; margin-bottom: 20px; border-bottom: 1px solid var(--border-color);
+      padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .close-panel { cursor: pointer; color: var(--text-muted); }
+    .close-panel:hover { color: #ef4444; }
+
+    .setting-row { margin-bottom: 22px; }
+    .setting-label { font-size: 0.9rem; font-weight: 600; color: var(--text-muted); margin-bottom: 10px; display: block;}
+    
+    .action-btn-ui {
+      width: 100%; padding: 12px; border-radius: 10px; margin-bottom: 10px;
+      background: var(--bg-main); border: 1px solid var(--border-color);
+      color: var(--text-main); font-weight: 600; cursor: pointer;
+      display: flex; justify-content: center; align-items: center; gap: 10px; transition: 0.2s;
+    }
+    .action-btn-ui:hover { border-color: var(--accent); background: var(--bg-card); }
+    
+    /* NEW SETTINGS UI STYLES */
+    .color-picker-wrapper { display: flex; align-items: center; gap: 15px; }
+    input[type="color"] {
+      -webkit-appearance: none; border: none; width: 45px; height: 45px;
+      border-radius: 50%; cursor: pointer; padding: 0; background: none; transition: transform 0.2s;
+    }
+    input[type="color"]:hover { transform: scale(1.05); }
+    input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    input[type="color"]::-webkit-color-swatch { border: 2px solid var(--border-color); border-radius: 50%; }
+    
+    .slider-container { display: flex; flex-direction: column; gap: 6px; }
+    .setting-slider { width: 100%; cursor: pointer; accent-color: var(--accent); }
+    .setting-value-display { float: right; font-size: 0.8rem; font-weight: 700; color: var(--accent); }
+
+    #updates-list { display: flex; flex-direction: column; gap: 12px; max-height: 300px; overflow-y: auto; }
+    .update-item { background: var(--bg-main); padding: 12px; border-radius: 10px; border-left: 4px solid var(--accent); font-size: 0.95rem; }
+    .update-item span { font-weight: 700; color: var(--accent); }
+
+    /* --- GAME OVERLAY --- */
+    #game-overlay {
+      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: var(--overlay-bg); z-index: 2000; flex-direction: column;
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      transition: background 0.5s ease;
+    }
+    #game-overlay.lights-out { background: rgba(0,0,0,0.98); backdrop-filter: none; }
+    #overlay-header {
+      padding: 15px 30px; display: flex; justify-content: space-between; align-items: center;
+      background: var(--bg-card); border-bottom: 1px solid var(--border-color);
+      transition: opacity 0.3s ease;
+    }
+    #game-frame-container { flex: 1; background: #000; display: flex; justify-content: center; align-items: center; }
+    iframe { width: 100%; height: 100%; border: none; }
+    
+    .action-btn {
+      padding: 10px 16px; border-radius: 10px; border: none;
+      background: var(--accent); color: white; cursor: pointer;
+      font-weight: 600; margin-left: 10px; transition: opacity 0.2s;
+    }
+    .action-btn:hover { opacity: 0.9; }
+    .btn-close { background: #ef4444; }
+
+  </style>
+</head>
+<body>
+
+  <canvas id="vortex-canvas"></canvas>
+  <button id="back-to-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="Go to Top">
+    <i class="fa-solid fa-arrow-up"></i>
+  </button>
+
+  <header id="site-header">
+    <div class="header-left">
+      <button class="icon-btn" onclick="togglePanel('updates-panel')" title="Updates">
+        <i class="fa-solid fa-bell"></i>
+        <div class="badge" id="update-badge"></div>
+      </button>
+    </div>
+    
+    <div class="header-center brand-container">
+      <h1 class="brand">Vortex Games</h1>
+      <span id="game-count">Loading Library...</span>
+    </div>
+
+    <div class="header-right">
+      <div class="search-wrapper">
+        <button class="icon-btn" onclick="playRandom()" title="Random Game">
+          <i class="fa-solid fa-shuffle"></i>
+        </button>
+        <div class="search-input-container">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="search-bar" placeholder="Search games..." onkeyup="filterGames()" autocomplete="off">
+        </div>
+      </div>
+      <button class="icon-btn" onclick="togglePanel('settings-panel')" title="Settings">
+        <i class="fa-solid fa-gear"></i>
+      </button>
+    </div>
+  </header>
+
+  <div id="updates-panel" class="panel">
+    <div class="panel-header">
+      <span>What's New</span>
+      <i class="fa-solid fa-xmark close-panel" onclick="togglePanel('updates-panel')"></i>
+    </div>
+    <div id="updates-list">
+      <div style="color: var(--text-muted); font-size: 0.9rem;">No new games added recently. You are all caught up!</div>
+    </div>
+  </div>
+
+  <div id="settings-panel" class="panel">
+    <div class="panel-header">
+      <span>Personalization</span>
+      <i class="fa-solid fa-xmark close-panel" onclick="togglePanel('settings-panel')"></i>
+    </div>
+    
+    <div class="setting-row">
+      <span class="setting-label">Display Theme</span>
+      <button class="action-btn-ui" onclick="toggleTheme()">
+        <i class="fa-solid fa-moon"></i> Switch Light/Dark
+      </button>
+    </div>
+
+    <div class="setting-row">
+      <span class="setting-label">Theme Accent</span>
+      <div class="color-picker-wrapper">
+        <input type="color" id="color-wheel" value="#3b82f6" oninput="applyCustomAccent(this.value)" onchange="saveCustomAccent(this.value)">
+        <span style="font-size: 0.9rem; font-weight: 500; color: var(--text-main);">Pick any color</span>
+      </div>
+    </div>
+
+    <div class="setting-row">
+      <span class="setting-label">UI Volume <span id="volume-label" class="setting-value-display">100%</span></span>
+      <div class="slider-container">
+        <input type="range" id="volume-slider" class="setting-slider" min="0" max="100" value="100" oninput="updateVolume(this.value)">
+      </div>
+    </div>
+
+    <div class="setting-row">
+      <span class="setting-label">Vortex Speed <span id="speed-label" class="setting-value-display">Normal</span></span>
+      <div class="slider-container">
+        <input type="range" id="speed-slider" class="setting-slider" min="0" max="8" value="3" oninput="updateVortexSpeed(this.value)">
+      </div>
+    </div>
+
+    <div class="setting-row">
+      <span class="setting-label">Grid Size <span id="size-label" class="setting-value-display">Medium</span></span>
+      <div class="slider-container">
+        <input type="range" id="size-slider" class="setting-slider" min="160" max="320" value="220" oninput="updateCardSize(this.value)">
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <div id="fav-section">
+        <div class="section-title">
+          <span><i class="fa-solid fa-star"></i> Pinned Games</span>
+        </div>
+        <div id="fav-grid"></div>
+    </div>
+
+    <div id="recent-section">
+      <div class="section-title">
+        <span><i class="fa-solid fa-clock-rotate-left"></i> Jump Back In</span>
+        <span class="clear-history" onclick="clearRecent()">Clear History</span>
+      </div>
+      <div id="recent-grid"></div>
+    </div>
+
+    <div id="game-grid">
+      <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+      <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+      <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+      <div class="skeleton"></div>
+    </div>
+  </main>
+
+  <div id="game-overlay">
+    <div id="overlay-header">
+      <h2 id="current-title" style="margin:0; font-size: 1.2rem;">Loading...</h2>
+      <div>
+        <button class="action-btn" onclick="toggleLightsOut()"><i class="fa-solid fa-lightbulb"></i> Lights Out</button>
+        <button class="action-btn" onclick="toggleFullScreen()"><i class="fa-solid fa-expand"></i> Fullscreen</button>
+        <button class="action-btn" id="popout-btn"><i class="fa-solid fa-arrow-up-right-from-square"></i> Pop Out</button>
+        <button class="action-btn btn-close" onclick="closeGame()"><i class="fa-solid fa-xmark"></i> Close</button>
+      </div>
+    </div>
+    <div id="game-frame-container"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/gh/u-cvlassrom-y/google@main/ruffle.js"></script>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbwu_BMRRibaOXSY24jkoUI0nF6HLwbgGi3HF7As2i-DgfgA8yx5InScdW1eL3dDY0kg/exec"; 
+    let GAMES = [];
+    let isGameActive = false; 
+    let animationFrameId; 
+    let currentVortexSpeed = 3;
+
+    const sfx = {
+      open: new Audio('https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3'),
+      click: new Audio('https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3'),
+      close: new Audio('https://assets.mixkit.co/active_storage/sfx/2569/2569-preview.mp3')
+    };
+    
+    function play(name) { 
+      sfx[name].currentTime = 0; 
+      sfx[name].play().catch(e => console.log('Audio blocked')); 
+    }
+
+    // --- ESCAPE KEY TO CLEAR SEARCH ---
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const searchBar = document.getElementById('search-bar');
+        if (document.activeElement === searchBar || searchBar.value !== '') {
+          searchBar.value = '';
+          filterGames();
+          searchBar.blur();
+        }
+      }
+    });
+
+    const canvas = document.getElementById('vortex-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    
+    function initVortex() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      particles = [];
+      for(let i=0; i<150; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          z: Math.random() * canvas.width,
+        });
+      }
+    }
+
+    function drawVortex() {
+      ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--bg-main');
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent');
+      ctx.fillStyle = accent;
+      
+      particles.forEach(p => {
+        p.z -= currentVortexSpeed; 
+        if(p.z <= 0) p.z = canvas.width;
+        let sx = (p.x - canvas.width/2) * (canvas.width/p.z) + canvas.width/2;
+        let sy = (p.y - canvas.height/2) * (canvas.width/p.z) + canvas.height/2;
+        let size = (1 - p.z/canvas.width) * 4;
+        ctx.globalAlpha = (1 - p.z/canvas.width);
+        ctx.beginPath();
+        ctx.arc(sx, sy, size, 0, Math.PI*2);
+        ctx.fill();
+      });
+      
+      animationFrameId = requestAnimationFrame(drawVortex);
+    }
+
+    window.addEventListener('resize', initVortex);
+    
+    window.onscroll = function() {
+      const btn = document.getElementById("back-to-top");
+      if (document.body.scrollTop > 300 || document.documentElement.scrollTop > 300) {
+        btn.style.visibility = "visible";
+        btn.style.opacity = "1";
+      } else {
+        btn.style.visibility = "hidden";
+        btn.style.opacity = "0";
+      }
+    };
+
+    function init() {
+      const savedTheme = localStorage.getItem('vortex-theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+      
+      // Load custom accent
+      const savedColor = localStorage.getItem('vortex-accent');
+      if (savedColor) {
+        applyCustomAccent(savedColor);
+        document.getElementById('color-wheel').value = savedColor;
+      }
+
+      // Load speed
+      const savedSpeed = localStorage.getItem('vortex-speed');
+      if (savedSpeed) {
+        document.getElementById('speed-slider').value = savedSpeed;
+        updateVortexSpeed(savedSpeed, true);
+      }
+
+      // Load size
+      const savedSize = localStorage.getItem('vortex-size');
+      if (savedSize) {
+        document.getElementById('size-slider').value = savedSize;
+        updateCardSize(savedSize, true);
+      }
+
+      // Load Volume
+      const savedVolume = localStorage.getItem('vortex-volume');
+      if (savedVolume !== null) {
+        document.getElementById('volume-slider').value = savedVolume;
+        updateVolume(savedVolume, true);
+      }
+      
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.panel') && !e.target.closest('.icon-btn')) {
+          document.querySelectorAll('.panel').forEach(p => p.style.display = 'none');
+        }
+      });
+      
+      initVortex();
+      drawVortex(); 
+      loadGames();
+    }
+
+    function playRandom() {
+      if (GAMES.length === 0) return;
+      const randomGame = GAMES[Math.floor(Math.random() * GAMES.length)];
+      openGame(randomGame);
+    }
+
+    function togglePanel(panelId) {
+      play('click');
+      const panel = document.getElementById(panelId);
+      const isVisible = panel.style.display === 'block';
+      document.querySelectorAll('.panel').forEach(p => p.style.display = 'none');
+      if (!isVisible) panel.style.display = 'block';
+      if (panelId === 'updates-panel') document.getElementById('update-badge').style.display = 'none';
+    }
+
+    function toggleTheme() {
+      play('click');
+      const html = document.documentElement;
+      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      localStorage.setItem('vortex-theme', next);
+    }
+
+    // --- PERSONALIZATION LOGIC ---
+    function applyCustomAccent(hexColor) {
+      document.documentElement.style.setProperty('--accent', hexColor);
+    }
+
+    function saveCustomAccent(hexColor) {
+      play('click');
+      localStorage.setItem('vortex-accent', hexColor);
+    }
+
+    function updateVolume(val, onLoad = false) {
+      const vol = val / 100;
+      sfx.open.volume = vol;
+      sfx.click.volume = vol;
+      sfx.close.volume = vol;
+      document.getElementById('volume-label').innerText = val + '%';
+      if (!onLoad) {
+        localStorage.setItem('vortex-volume', val);
+      }
+    }
+
+    function updateVortexSpeed(val, onLoad = false) {
+      currentVortexSpeed = parseInt(val);
+      let label = "Normal";
+      if (currentVortexSpeed === 0) label = "Paused";
+      else if (currentVortexSpeed > 5) label = "Fast";
+      else if (currentVortexSpeed < 3) label = "Slow";
+      
+      document.getElementById('speed-label').innerText = label;
+      if (!onLoad) localStorage.setItem('vortex-speed', val);
+    }
+
+    function updateCardSize(val, onLoad = false) {
+      document.documentElement.style.setProperty('--card-size', val + 'px');
+      let label = "Medium";
+      if (val <= 180) label = "Small";
+      else if (val >= 260) label = "Large";
+      
+      document.getElementById('size-label').innerText = label;
+      if (!onLoad) localStorage.setItem('vortex-size', val);
+    }
+
+    async function loadGames() {
+      try {
+        const response = await fetch(API_URL);
+        const data = await response.json();
+        GAMES = data.sort((a, b) => (a.Name || a.name || "").localeCompare(b.Name || b.name));
+        document.getElementById('game-count').innerText = `${GAMES.length} Games Available`;
+        renderGames(GAMES);
+        renderRecent();
+        renderFavs();
+        checkUpdates(GAMES);
+      } catch (e) {
+        document.getElementById('game-grid').innerHTML = '<div style="grid-column: 1/-1; text-align:center; color:#ef4444;">Vortex Connection Lost.</div>';
+      }
+    }
+
+    function checkUpdates(fetchedGames) {
+      const savedGamesList = JSON.parse(localStorage.getItem('vortex-saved-games') || '[]');
+      const updatesListEl = document.getElementById('updates-list');
+      if (savedGamesList.length > 0) {
+        const newGames = fetchedGames.filter(fg => !savedGamesList.includes(fg.Name || fg.name));
+        if (newGames.length > 0) {
+          document.getElementById('update-badge').style.display = 'block';
+          updatesListEl.innerHTML = newGames.map(g => `
+            <div class="update-item">Hey, <span>${g.Name || g.name}</span> was added! Go check it out.</div>
+          `).join('');
+        }
+      }
+      localStorage.setItem('vortex-saved-games', JSON.stringify(fetchedGames.map(g => g.Name || g.name)));
+    }
+
+    function renderGames(list, query = "") {
+      const grid = document.getElementById('game-grid');
+      grid.innerHTML = '';
+      if (list.length === 0) {
+        grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding: 40px; color: var(--text-muted); font-size: 1.1rem;"><i class="fa-solid fa-face-frown" style="font-size: 2rem; display: block; margin-bottom: 10px;"></i> No games found.</div>';
+        return;
+      }
+      list.forEach((game, index) => {
+          const card = createCard(game, query);
+          grid.appendChild(card);
+          setTimeout(() => card.classList.add('visible'), index * 50);
+      });
+    }
+
+    function createCard(game, query = "") {
+      const name = game.Name || game.name;
+      const isFav = JSON.parse(localStorage.getItem('vortex-favs') || '[]').includes(name);
+      
+      let displayTitle = name;
+      if (query) {
+          const regex = new RegExp(`(${query})`, 'gi');
+          displayTitle = name.replace(regex, '<span class="highlight">$1</span>');
+      }
+
+      const card = document.createElement('div');
+      card.className = 'game-card';
+      card.setAttribute('data-name', name);
+      card.innerHTML = `
+        <i class="fa-solid fa-star fav-star ${isFav ? 'active' : ''}" onclick="toggleFav(event, '${name}')"></i>
+        <div class="game-img-wrapper">
+          <img src="${game.Image || game.img || 'https://via.placeholder.com/300x200'}" class="game-img" loading="lazy">
+          <div class="play-overlay"><div class="play-btn-icon"><i class="fa-solid fa-play"></i></div></div>
+        </div>
+        <div class="game-info">${displayTitle}</div>`;
+      card.onclick = () => { play('click'); openGame(game); };
+      return card;
+    }
+
+    function toggleFav(e, name) {
+        e.stopPropagation();
+        play('click');
+        let favs = JSON.parse(localStorage.getItem('vortex-favs') || '[]');
+        if (favs.includes(name)) favs = favs.filter(n => n !== name);
+        else favs.push(name);
+        localStorage.setItem('vortex-favs', JSON.stringify(favs));
+        
+        document.querySelectorAll(`.game-card[data-name="${name}"] .fav-star`).forEach(star => {
+            star.classList.toggle('active');
+        });
+
+        renderFavs(); 
+    }
+
+    function renderFavs() {
+        const favNames = JSON.parse(localStorage.getItem('vortex-favs') || '[]');
+        const section = document.getElementById('fav-section');
+        const grid = document.getElementById('fav-grid');
+        grid.innerHTML = '';
+        if (favNames.length === 0) { section.style.display = 'none'; return; }
+        section.style.display = 'block';
+        favNames.forEach(name => {
+            const game = GAMES.find(g => (g.Name || g.name) === name);
+            if (game) {
+                const card = createCard(game);
+                grid.appendChild(card);
+                card.classList.add('visible');
+            }
+        });
+    }
+
+    function renderRecent() {
+      const recentNames = JSON.parse(localStorage.getItem('vortex-recent') || '[]');
+      const section = document.getElementById('recent-section');
+      const grid = document.getElementById('recent-grid');
+      grid.innerHTML = '';
+      if (recentNames.length === 0) { section.style.display = 'none'; return; }
+      section.style.display = 'block';
+      recentNames.forEach(name => {
+        const game = GAMES.find(g => (g.Name || g.name) === name);
+        if (game) {
+            const card = createCard(game);
+            grid.appendChild(card);
+            card.classList.add('visible');
+        }
+      });
+    }
+
+    function addToRecent(name) {
+      let recent = JSON.parse(localStorage.getItem('vortex-recent') || '[]');
+      recent = recent.filter(n => n !== name);
+      recent.unshift(name);
+      if (recent.length > 5) recent.pop(); 
+      localStorage.setItem('vortex-recent', JSON.stringify(recent));
+      renderRecent();
+    }
+
+    function clearRecent() {
+      play('click');
+      localStorage.removeItem('vortex-recent');
+      renderRecent();
+    }
+
+    const overlay = document.getElementById('game-overlay');
+    const frameContainer = document.getElementById('game-frame-container');
+
+    function toggleLightsOut() {
+        overlay.classList.toggle('lights-out');
+        document.getElementById('overlay-header').style.opacity = overlay.classList.contains('lights-out') ? '0.1' : '1';
+    }
+
+    function openGame(game) {
+      play('open');
+      isGameActive = true; 
+      cancelAnimationFrame(animationFrameId); 
+      document.getElementById('site-header').style.opacity = '0';
+      
+      addToRecent(game.Name || game.name);
+      document.getElementById('current-title').innerText = game.Name || game.name;
+      overlay.style.display = 'flex';
+      frameContainer.innerHTML = '';
+      const url = game.URL || game.url;
+      if (url.toLowerCase().endsWith('.swf')) {
+        const player = window.RufflePlayer.newest().createPlayer();
+        frameContainer.appendChild(player);
+        player.load(url);
+        player.style.width = player.style.height = "100%";
+      } else {
+        const iframe = document.createElement('iframe');
+        iframe.src = url; iframe.allow = "autoplay; fullscreen; keyboard-focus";
+        frameContainer.appendChild(iframe);
+      }
+      document.getElementById('popout-btn').onclick = () => window.open(url, '_blank');
+    }
+
+    function closeGame() {
+      play('close');
+      isGameActive = false; 
+      overlay.style.display = 'none';
+      overlay.classList.remove('lights-out');
+      document.getElementById('overlay-header').style.opacity = '1';
+      document.getElementById('site-header').style.opacity = '1';
+      frameContainer.innerHTML = '';
+      if (document.fullscreenElement) document.exitFullscreen();
+      drawVortex(); 
+    }
+
+    function filterGames() {
+      const query = document.getElementById('search-bar').value.toLowerCase();
+      const recentSection = document.getElementById('recent-section');
+      const favSection = document.getElementById('fav-section');
+      
+      const filtered = GAMES.filter(g => (g.Name || g.name || "").toLowerCase().includes(query));
+      
+      if (query.trim() === "") {
+          favSection.style.display = JSON.parse(localStorage.getItem('vortex-favs') || '[]').length ? 'block' : 'none';
+          recentSection.style.display = JSON.parse(localStorage.getItem('vortex-recent') || '[]').length ? 'block' : 'none';
+          document.getElementById('game-count').innerText = `${GAMES.length} Games Available`;
+      } else {
+          favSection.style.display = 'none';
+          recentSection.style.display = 'none';
+          document.getElementById('game-count').innerText = `${filtered.length} Games Found`;
+      }
+      
+      renderGames(filtered, query);
+    }
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) frameContainer.requestFullscreen();
+      else document.exitFullscreen();
+    }
+
+    init();
+  </script>
+</body>
+</html>
