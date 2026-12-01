@@ -1,4 +1,4 @@
-To have all the games available, search the index.html file and download it by pressing the 3rd button after raw in the upper right corner. 
+To have all the games available, search the index.html file and download it by pressing the 3rd button after raw in the upper right corner, then save it in your browser.
 
 To play games go to the game you want to play, and press download in the upper right corner, the 3rd one after "raw", go to downloaded files and open it. Once you open the game, you can save it in your browser.
 
