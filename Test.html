@@ -893,7 +893,6 @@
     }
 
     async function fetchAllRepoFiles() {
-      // Uses Git Trees API to fetch the full file list reliably even when there are 100+ files
       const treeRes = await fetch(`https://api.github.com/repos/${USERNAME}/${REPO}/git/trees/${BRANCH}?recursive=1`);
       if (treeRes.ok) {
         const treeData = await treeRes.json();
@@ -911,7 +910,6 @@
         }
       }
 
-      // Fallback to Contents API
       const contentsRes = await fetch(`https://api.github.com/repos/${USERNAME}/${REPO}/contents/`);
       if (!contentsRes.ok) throw new Error("Failed to connect to GitHub API");
       const files = await contentsRes.json();
@@ -933,6 +931,7 @@
           .map(file => ({
             cleanName: file.fileName.replace(/\.html$/i, ""),
             fileName: file.fileName,
+            path: file.path,
             rawUrl: file.rawUrl
           }))
           .sort((a, b) => a.cleanName.localeCompare(b.cleanName));
@@ -1017,27 +1016,62 @@
       if (currentGame) downloadGame(currentGame);
     }
 
-    function launchGame(game) {
+    async function launchGame(game) {
       playSound("launch");
       currentGame = game;
       document.getElementById("current-game-title").textContent = game.cleanName;
-      gameFrame.src = game.rawUrl;
       document.getElementById("game-viewer").style.display = "flex";
       document.body.style.overflow = "hidden";
+
+      gameFrame.removeAttribute("src");
+      gameFrame.srcdoc = `
+        <body style="background:#090d16;color:#94a3b8;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;font-family:sans-serif;">
+          Launching ${game.cleanName}...
+        </body>
+      `;
+
+      try {
+        const res = await fetch(game.rawUrl);
+        if (!res.ok) throw new Error("Failed to fetch game HTML");
+        let html = await res.text();
+
+        const baseDir = game.path.includes("/")
+          ? `https://raw.githubusercontent.com/${USERNAME}/${REPO}/${BRANCH}/${game.path.slice(0, game.path.lastIndexOf("/") + 1)}`
+          : `https://raw.githubusercontent.com/${USERNAME}/${REPO}/${BRANCH}/`;
+
+        if (!/<base\b/i.test(html)) {
+          if (/<head\b[^>]*>/i.test(html)) {
+            html = html.replace(/<head\b[^>]*>/i, match => `${match}<base href="${baseDir}">`);
+          } else {
+            html = `<base href="${baseDir}">${html}`;
+          }
+        }
+
+        gameFrame.srcdoc = html;
+      } catch (err) {
+        gameFrame.srcdoc = `
+          <body style="background:#090d16;color:#fca5a5;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;margin:0;font-family:sans-serif;gap:12px;">
+            <div>Could not load <strong>${game.cleanName}</strong> inside the frame.</div>
+            <a href="${game.rawUrl}" target="_blank" rel="noopener" style="color:#38bdf8;">Open raw file in a new tab</a>
+          </body>
+        `;
+        console.error(err);
+      }
     }
 
     function closeGame() {
       playSound("close");
       document.getElementById("game-viewer").style.display = "none";
-      gameFrame.src = "";
+      gameFrame.removeAttribute("src");
+      gameFrame.srcdoc = "";
       currentGame = null;
       document.body.style.overflow = "";
     }
 
     function reloadGame() {
       playSound("click");
-      if (gameFrame.src) {
-        gameFrame.src = gameFrame.src;
+      if (currentGame) {
+        launchGame(currentGame);
       }
     }
 
