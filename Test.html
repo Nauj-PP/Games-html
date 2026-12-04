@@ -1,821 +1,1069 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Vortex Games</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <title>Vortex Games | Launcher</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    /* --- THEME VARIABLES --- */
     :root {
-      --accent: #3b82f6; 
-      --accent-hover: #2563eb;
-      --bg-main: #f4f6f8;
-      --bg-header: rgba(255, 255, 255, 0.85);
-      --bg-card: #ffffff;
-      --bg-panel: #ffffff;
-      --text-main: #111827;
-      --text-muted: #6b7280;
-      --border-color: #e5e7eb;
-      --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
-      --shadow-lg: 0 10px 25px -5px rgba(0,0,0,0.1);
-      --shadow-header: 0 4px 6px -1px rgba(0,0,0,0.05);
-      --overlay-bg: rgba(255, 255, 255, 0.95);
-      --card-size: 220px; /* Added for personalization */
-    }
-
-    [data-theme="dark"] {
-      --bg-main: #0f172a;
-      --bg-header: rgba(15, 23, 42, 0.85);
-      --bg-card: #1e293b;
-      --bg-panel: #1e293b;
+      --bg-base: #090d16;
+      --bg-surface: #111827;
+      --bg-card: rgba(30, 41, 59, 0.58);
+      --bg-card-hover: rgba(30, 41, 59, 0.92);
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --accent-primary: #38bdf8;
+      --accent-secondary: #818cf8;
+      --accent-glow: rgba(56, 189, 248, 0.25);
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
-      --border-color: #334155;
-      --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
-      --shadow-lg: 0 10px 25px -5px rgba(0,0,0,0.5);
-      --shadow-header: 0 4px 20px rgba(0,0,0,0.4);
-      --overlay-bg: rgba(15, 23, 42, 0.95);
+      --danger: #ef4444;
+
+      /* Customizable UI variables */
+      --card-min-width: 245px;
+      --card-min-height: 165px;
+      --title-font-size: 1.25rem;
     }
 
-    /* --- PERSONALIZED SCROLLBAR --- */
-    ::-webkit-scrollbar {
-      width: 10px;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     }
-    ::-webkit-scrollbar-track {
-      background: var(--bg-main);
-    }
-    ::-webkit-scrollbar-thumb {
-      background: var(--accent);
-      border-radius: 10px;
-      border: 2px solid var(--bg-main);
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: var(--accent-hover);
-    }
-
-    * { box-sizing: border-box; }
 
     body {
-      margin: 0; padding: 0;
-      font-family: 'Inter', sans-serif;
-      background-color: var(--bg-main);
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 15% 0%, var(--accent-glow) 0%, transparent 45%),
+        radial-gradient(circle at 85% 10%, rgba(129, 140, 248, 0.09) 0%, transparent 45%);
       color: var(--text-main);
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
-      min-height: 100vh;
-      transition: background-color 0.3s ease, color 0.3s ease;
-      overflow-x: hidden;
     }
 
-    /* --- ANIMATION CANVAS --- */
-    #vortex-canvas {
-      position: fixed;
-      top: 0; left: 0;
-      width: 100%; height: 100%;
-      z-index: -1;
-      pointer-events: none;
-    }
-
-    /* --- TOP HEADER --- */
+    /* Sticky Glassmorphic Navbar */
     header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 15px 40px;
-      background-color: var(--bg-header);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
       position: sticky;
       top: 0;
       z-index: 100;
-      box-shadow: var(--shadow-header);
-      border-bottom: 1px solid var(--border-color);
-      transition: opacity 0.3s ease;
+      background: rgba(9, 13, 22, 0.84);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 14px 32px;
     }
 
-    .header-left, .header-right { display: flex; align-items: center; gap: 20px; flex: 1; }
-    .header-right { justify-content: flex-end; }
-    .header-center { flex: 1; text-align: center; }
+    .nav-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
 
-    .brand-container { display: flex; flex-direction: column; align-items: center; }
     .brand {
-      font-size: 2.2rem; font-weight: 900; margin: 0; letter-spacing: -1px;
-      background: linear-gradient(135deg, var(--text-main) 0%, var(--accent) 100%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      display: inline-block;
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
-    #game-count { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-top: -5px; }
 
-    .icon-btn {
-      background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main);
-      width: 45px; height: 45px; border-radius: 12px; cursor: pointer;
-      display: flex; justify-content: center; align-items: center; font-size: 1.2rem;
-      transition: all 0.2s; position: relative;
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 16px var(--accent-glow);
     }
-    .icon-btn:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+
+    .brand-icon svg {
+      width: 22px;
+      height: 22px;
+      color: #090d16;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(to right, #ffffff, #cbd5e1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
 
     .badge {
-      position: absolute; top: -4px; right: -4px; background: #ef4444;
-      width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--bg-header); display: none;
+      background: color-mix(in srgb, var(--accent-primary) 14%, transparent);
+      color: var(--accent-primary);
+      border: 1px solid color-mix(in srgb, var(--accent-primary) 30%, transparent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
     }
 
-    .search-wrapper { position: relative; width: 100%; max-width: 300px; display: flex; gap: 10px; }
-    .search-input-container { position: relative; flex: 1; }
-    .search-input-container i { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
-    
-    #search-bar {
-      width: 100%; padding: 12px 16px 12px 45px; border-radius: 12px; border: 1px solid var(--border-color);
-      background: var(--bg-card); color: var(--text-main); font-size: 0.95rem; outline: none; transition: all 0.3s ease;
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
-    #search-bar:focus { border-color: var(--accent); }
 
-    /* --- HIGHLIGHTING --- */
-    .highlight { color: var(--accent); font-weight: 900; }
+    /* Search Input */
+    .search-wrapper {
+      position: relative;
+      width: 280px;
+    }
 
-    /* --- SECTIONS --- */
-    #recent-section, #fav-section { margin-bottom: 40px; display: none; }
-    .section-title { font-size: 1.2rem; font-weight: 800; margin-bottom: 15px; display: flex; align-items: center; justify-content: space-between; color: var(--accent); }
-    .clear-history { font-size: 0.7rem; color: var(--text-muted); cursor: pointer; text-transform: uppercase; letter-spacing: 1px; }
-    .clear-history:hover { color: #ef4444; }
+    .search-wrapper svg {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 17px;
+      height: 17px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
 
-    /* --- GRID --- */
-    main { padding: 40px; max-width: 1400px; margin: 0 auto; width: 100%; }
-    #game-grid, #recent-grid, #fav-grid { 
-      display: grid; 
-      grid-template-columns: repeat(auto-fill, minmax(var(--card-size), 1fr)); /* Updated for scaling */
-      gap: 25px; 
+    #search-input {
+      width: 100%;
+      padding: 10px 14px 10px 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background-color: rgba(17, 24, 39, 0.9);
+      color: var(--text-main);
+      font-size: 0.9rem;
+      transition: all 0.2s ease;
+      outline: none;
+    }
+
+    #search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    #search-input:focus {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(17, 24, 39, 0.9);
+      color: var(--text-main);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .icon-btn:hover, .icon-btn.active {
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+      background: rgba(30, 41, 59, 0.95);
+    }
+
+    .icon-btn svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    /* Customize Drawer / Panel */
+    #customize-panel {
+      display: none;
+      max-width: 1400px;
+      margin: 14px auto 0;
+      background: rgba(17, 24, 39, 0.96);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 18px 22px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+    }
+
+    #customize-panel.open {
+      display: block;
+    }
+
+    .customize-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 20px;
+      align-items: center;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .control-label span.val {
+      color: var(--accent-primary);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-primary);
+      cursor: pointer;
+    }
+
+    .color-swatches {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    .swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .swatch:hover {
+      transform: scale(1.12);
+    }
+
+    .swatch.selected {
+      border-color: #ffffff;
+      transform: scale(1.12);
+    }
+
+    #custom-color-picker {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .reset-link {
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      align-self: flex-start;
+    }
+
+    .reset-link:hover {
+      color: var(--text-main);
+      border-color: var(--accent-primary);
+    }
+
+    /* Main Content Area */
+    .main-wrapper {
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 32px;
+      flex-grow: 1;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 22px;
+    }
+
+    .section-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    /* Game Grid */
+    #games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(var(--card-min-width), 1fr));
+      gap: 20px;
     }
 
     .game-card {
-      background: var(--bg-card); border-radius: 16px; overflow: hidden;
-      border: 1px solid var(--border-color); box-shadow: var(--shadow-sm);
-      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); cursor: pointer;
-      perspective: 1000px;
-      opacity: 0; transform: translateY(20px);
-    }
-    .game-card.visible { opacity: 1; transform: translateY(0); }
-
-    .game-card:hover { 
-      transform: translateY(-8px) rotateX(2deg) rotateY(2deg); 
-      box-shadow: 0 10px 25px -5px var(--accent); 
-      border-color: var(--accent); 
-    }
-
-    /* --- SKELETON LOADER --- */
-    .skeleton {
-      background: var(--bg-card);
-      height: 210px;
-      border-radius: 16px;
-      border: 1px solid var(--border-color);
       position: relative;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 15px;
+      padding: 20px;
+      cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: var(--card-min-height);
       overflow: hidden;
     }
-    .skeleton::after {
+
+    .game-card::before {
       content: "";
       position: absolute;
-      top: 0; left: 0; width: 100%; height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
-      animation: loading 1.5s infinite;
-    }
-    @keyframes loading {
-      0% { transform: translateX(-100%); }
-      100% { transform: translateX(100%); }
-    }
-
-    .game-img-wrapper { position: relative; width: 100%; height: 150px; background: var(--border-color); overflow: hidden; }
-    .game-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
-    .game-card:hover .game-img { transform: scale(1.05); }
-
-    .play-overlay {
-      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(0,0,0,0.4); display: flex; justify-content: center; align-items: center;
-      opacity: 0; transition: opacity 0.3s ease;
-    }
-    .game-card:hover .play-overlay { opacity: 1; }
-    
-    .play-btn-icon {
-      background: var(--accent); color: white; width: 50px; height: 50px; border-radius: 50%;
-      display: flex; justify-content: center; align-items: center; font-size: 1.2rem; transform: scale(0.8); transition: transform 0.3s ease;
-    }
-    .game-card:hover .play-btn-icon { transform: scale(1); }
-
-    /* FAVORITE STAR */
-    .fav-star {
-        position: absolute; top: 10px; right: 10px; z-index: 10;
-        color: rgba(255,255,255,0.5); font-size: 1.2rem; transition: 0.2s;
-    }
-    .fav-star.active { color: #facc15; }
-    .fav-star:hover { transform: scale(1.2); color: #facc15; }
-
-    .game-info {
-      padding: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-      color: var(--text-main); text-align: center;
-    }
-
-    /* --- BACK TO TOP BUTTON --- */
-    #back-to-top {
-      position: fixed; bottom: 30px; right: 30px; 
-      width: 50px; height: 50px; border-radius: 15px;
-      background: var(--accent); color: white; border: none;
-      cursor: pointer; display: flex; justify-content: center; align-items: center;
-      font-size: 1.2rem; z-index: 1000; box-shadow: var(--shadow-lg);
-      transition: all 0.3s ease;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
       opacity: 0;
-      visibility: hidden;
+      transition: opacity 0.22s ease;
     }
-    #back-to-top:hover { transform: translateY(-5px); background: var(--accent-hover); }
 
-    /* --- POPUP PANELS --- */
-    .panel {
-      position: fixed; top: 80px; background: var(--bg-panel); border: 1px solid var(--border-color);
-      border-radius: 16px; padding: 24px; box-shadow: var(--shadow-lg); z-index: 500; display: none; width: 320px;
+    .game-card:hover {
+      transform: translateY(-4px);
+      background: var(--bg-card-hover);
+      border-color: var(--accent-primary);
+      box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.65), 0 0 22px var(--accent-glow);
     }
-    #settings-panel { right: 40px; }
-    #updates-panel { left: 40px; }
 
-    .panel-header {
-      font-size: 1.2rem; font-weight: 700; margin-bottom: 20px; border-bottom: 1px solid var(--border-color);
-      padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+    .game-card:hover::before {
+      opacity: 1;
     }
-    .close-panel { cursor: pointer; color: var(--text-muted); }
-    .close-panel:hover { color: #ef4444; }
 
-    .setting-row { margin-bottom: 22px; }
-    .setting-label { font-size: 0.9rem; font-weight: 600; color: var(--text-muted); margin-bottom: 10px; display: block;}
-    
-    .action-btn-ui {
-      width: 100%; padding: 12px; border-radius: 10px; margin-bottom: 10px;
-      background: var(--bg-main); border: 1px solid var(--border-color);
-      color: var(--text-main); font-weight: 600; cursor: pointer;
-      display: flex; justify-content: center; align-items: center; gap: 10px; transition: 0.2s;
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
     }
-    .action-btn-ui:hover { border-color: var(--accent); background: var(--bg-card); }
-    
-    /* NEW SETTINGS UI STYLES */
-    .color-picker-wrapper { display: flex; align-items: center; gap: 15px; }
-    input[type="color"] {
-      -webkit-appearance: none; border: none; width: 45px; height: 45px;
-      border-radius: 50%; cursor: pointer; padding: 0; background: none; transition: transform 0.2s;
-    }
-    input[type="color"]:hover { transform: scale(1.05); }
-    input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
-    input[type="color"]::-webkit-color-swatch { border: 2px solid var(--border-color); border-radius: 50%; }
-    
-    .slider-container { display: flex; flex-direction: column; gap: 6px; }
-    .setting-slider { width: 100%; cursor: pointer; accent-color: var(--accent); }
-    .setting-value-display { float: right; font-size: 0.8rem; font-weight: 700; color: var(--accent); }
 
-    #updates-list { display: flex; flex-direction: column; gap: 12px; max-height: 300px; overflow-y: auto; }
-    .update-item { background: var(--bg-main); padding: 12px; border-radius: 10px; border-left: 4px solid var(--accent); font-size: 0.95rem; }
-    .update-item span { font-weight: 700; color: var(--accent); }
+    .game-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      background: color-mix(in srgb, var(--accent-primary) 13%, transparent);
+      border: 1px solid color-mix(in srgb, var(--accent-primary) 28%, transparent);
+      color: var(--accent-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+      flex-shrink: 0;
+    }
 
-    /* --- GAME OVERLAY --- */
-    #game-overlay {
-      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-      background: var(--overlay-bg); z-index: 2000; flex-direction: column;
-      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-      transition: background 0.5s ease;
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
     }
-    #game-overlay.lights-out { background: rgba(0,0,0,0.98); backdrop-filter: none; }
-    #overlay-header {
-      padding: 15px 30px; display: flex; justify-content: space-between; align-items: center;
-      background: var(--bg-card); border-bottom: 1px solid var(--border-color);
-      transition: opacity 0.3s ease;
-    }
-    #game-frame-container { flex: 1; background: #000; display: flex; justify-content: center; align-items: center; }
-    iframe { width: 100%; height: 100%; border: none; }
-    
-    .action-btn {
-      padding: 10px 16px; border-radius: 10px; border: none;
-      background: var(--accent); color: white; cursor: pointer;
-      font-weight: 600; margin-left: 10px; transition: opacity 0.2s;
-    }
-    .action-btn:hover { opacity: 0.9; }
-    .btn-close { background: #ef4444; }
 
+    .download-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .download-btn:hover {
+      color: var(--text-main);
+      border-color: var(--accent-primary);
+      background: rgba(51, 65, 85, 0.95);
+      transform: scale(1.06);
+    }
+
+    .download-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .play-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-main);
+      background: rgba(15, 23, 42, 0.8);
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      transition: all 0.18s ease;
+    }
+
+    .game-card:hover .play-pill {
+      background: var(--accent-primary);
+      color: #090d16;
+      border-color: var(--accent-primary);
+    }
+
+    .play-pill svg {
+      width: 13px;
+      height: 13px;
+    }
+
+    .game-title {
+      font-size: var(--title-font-size);
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      word-break: break-word;
+    }
+
+    /* Status & Empty States */
+    #status-message {
+      text-align: center;
+      padding: 80px 20px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border: 3px solid color-mix(in srgb, var(--accent-primary) 20%, transparent);
+      border-top-color: var(--accent-primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Fullscreen Game Player Overlay */
+    #game-viewer {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: #000;
+      z-index: 1000;
+      flex-direction: column;
+    }
+
+    #viewer-toolbar {
+      background: #0f172a;
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 10px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-left, .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    #current-game-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .btn-back {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.28);
+    }
+
+    .btn-back:hover {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: rgba(30, 41, 59, 0.85);
+      color: var(--text-main);
+      border-color: var(--border-subtle);
+    }
+
+    .btn-secondary:hover {
+      background: #334155;
+      border-color: var(--accent-primary);
+    }
+
+    .btn-primary {
+      background: var(--accent-primary);
+      color: #090d16;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.1);
+    }
+
+    iframe {
+      flex-grow: 1;
+      width: 100%;
+      border: none;
+      background: #000;
+    }
+
+    @media (max-width: 640px) {
+      header { padding: 14px 18px; }
+      .main-wrapper { padding: 22px 18px; }
+      .search-wrapper { width: 100%; }
+      #games-grid { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 14px; }
+    }
   </style>
 </head>
 <body>
 
-  <canvas id="vortex-canvas"></canvas>
-  <button id="back-to-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="Go to Top">
-    <i class="fa-solid fa-arrow-up"></i>
-  </button>
+  <header>
+    <div class="nav-container">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="6" width="20" height="12" rx="4"></rect>
+            <path d="M6 12h4M8 10v4"></path>
+            <circle cx="15.5" cy="11.5" r="1" fill="currentColor"></circle>
+            <circle cx="18" cy="13" r="1" fill="currentColor"></circle>
+          </svg>
+        </div>
+        <h1>VORTEX GAMES</h1>
+        <span class="badge" id="game-count">0 Games</span>
+      </div>
 
-  <header id="site-header">
-    <div class="header-left">
-      <button class="icon-btn" onclick="togglePanel('updates-panel')" title="Updates">
-        <i class="fa-solid fa-bell"></i>
-        <div class="badge" id="update-badge"></div>
-      </button>
-    </div>
-    
-    <div class="header-center brand-container">
-      <h1 class="brand">Vortex Games</h1>
-      <span id="game-count">Loading Library...</span>
-    </div>
+      <div class="nav-controls">
+        <div class="search-wrapper">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="search-input" placeholder="Search games..." autocomplete="off">
+        </div>
 
-    <div class="header-right">
-      <div class="search-wrapper">
-        <button class="icon-btn" onclick="playRandom()" title="Random Game">
-          <i class="fa-solid fa-shuffle"></i>
+        <button class="icon-btn" id="customize-toggle" onclick="toggleCustomizePanel()" title="Customize Interface">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="21" x2="4" y2="14"></line>
+            <line x1="4" y1="10" x2="4" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12" y2="3"></line>
+            <line x1="20" y1="21" x2="20" y2="16"></line>
+            <line x1="20" y1="12" x2="20" y2="3"></line>
+            <line x1="1" y1="14" x2="7" y2="14"></line>
+            <line x1="9" y1="8" x2="15" y2="8"></line>
+            <line x1="17" y1="16" x2="23" y2="16"></line>
+          </svg>
+          <span>Customize</span>
         </button>
-        <div class="search-input-container">
-          <i class="fa-solid fa-magnifying-glass"></i>
-          <input type="text" id="search-bar" placeholder="Search games..." onkeyup="filterGames()" autocomplete="off">
+
+        <button class="icon-btn active" id="sound-toggle" onclick="toggleSound()" title="Toggle UI Sound Effects">
+          <svg id="sound-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <span id="sound-label">SFX On</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Customization Drawer -->
+    <div id="customize-panel">
+      <div class="customize-grid">
+        <div class="control-group">
+          <div class="control-label">
+            <span>Title Size</span>
+            <span class="val" id="title-size-val">20px</span>
+          </div>
+          <input type="range" id="title-size-slider" min="16" max="30" value="20" oninput="updateTitleSize(this.value)">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Card Size</span>
+            <span class="val" id="card-size-val">245px</span>
+          </div>
+          <input type="range" id="card-size-slider" min="180" max="360" step="5" value="245" oninput="updateCardSize(this.value)">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Accent Color</span>
+          </div>
+          <div class="color-swatches">
+            <button class="swatch selected" style="background:#38bdf8" onclick="setAccentColor('#38bdf8', this)" title="Sky Blue"></button>
+            <button class="swatch" style="background:#a855f7" onclick="setAccentColor('#a855f7', this)" title="Purple"></button>
+            <button class="swatch" style="background:#22c55e" onclick="setAccentColor('#22c55e', this)" title="Emerald"></button>
+            <button class="swatch" style="background:#f97316" onclick="setAccentColor('#f97316', this)" title="Orange"></button>
+            <button class="swatch" style="background:#ec4899" onclick="setAccentColor('#ec4899', this)" title="Pink"></button>
+            <input type="color" id="custom-color-picker" value="#38bdf8" oninput="setAccentColor(this.value)" title="Custom Color">
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Presets</span>
+          </div>
+          <button class="reset-link" onclick="resetCustomization()">Reset to Default</button>
         </div>
       </div>
-      <button class="icon-btn" onclick="togglePanel('settings-panel')" title="Settings">
-        <i class="fa-solid fa-gear"></i>
-      </button>
     </div>
   </header>
 
-  <div id="updates-panel" class="panel">
-    <div class="panel-header">
-      <span>What's New</span>
-      <i class="fa-solid fa-xmark close-panel" onclick="togglePanel('updates-panel')"></i>
-    </div>
-    <div id="updates-list">
-      <div style="color: var(--text-muted); font-size: 0.9rem;">No new games added recently. You are all caught up!</div>
-    </div>
-  </div>
-
-  <div id="settings-panel" class="panel">
-    <div class="panel-header">
-      <span>Personalization</span>
-      <i class="fa-solid fa-xmark close-panel" onclick="togglePanel('settings-panel')"></i>
-    </div>
-    
-    <div class="setting-row">
-      <span class="setting-label">Display Theme</span>
-      <button class="action-btn-ui" onclick="toggleTheme()">
-        <i class="fa-solid fa-moon"></i> Switch Light/Dark
-      </button>
+  <main class="main-wrapper">
+    <div class="section-header">
+      <span class="section-title">All Titles</span>
     </div>
 
-    <div class="setting-row">
-      <span class="setting-label">Theme Accent</span>
-      <div class="color-picker-wrapper">
-        <input type="color" id="color-wheel" value="#3b82f6" oninput="applyCustomAccent(this.value)" onchange="saveCustomAccent(this.value)">
-        <span style="font-size: 0.9rem; font-weight: 500; color: var(--text-main);">Pick any color</span>
-      </div>
+    <div id="status-message">
+      <div class="spinner"></div>
+      <span>Loading game library...</span>
     </div>
 
-    <div class="setting-row">
-      <span class="setting-label">UI Volume <span id="volume-label" class="setting-value-display">100%</span></span>
-      <div class="slider-container">
-        <input type="range" id="volume-slider" class="setting-slider" min="0" max="100" value="100" oninput="updateVolume(this.value)">
-      </div>
-    </div>
-
-    <div class="setting-row">
-      <span class="setting-label">Vortex Speed <span id="speed-label" class="setting-value-display">Normal</span></span>
-      <div class="slider-container">
-        <input type="range" id="speed-slider" class="setting-slider" min="0" max="8" value="3" oninput="updateVortexSpeed(this.value)">
-      </div>
-    </div>
-
-    <div class="setting-row">
-      <span class="setting-label">Grid Size <span id="size-label" class="setting-value-display">Medium</span></span>
-      <div class="slider-container">
-        <input type="range" id="size-slider" class="setting-slider" min="160" max="320" value="220" oninput="updateCardSize(this.value)">
-      </div>
-    </div>
-  </div>
-
-  <main>
-    <div id="fav-section">
-        <div class="section-title">
-          <span><i class="fa-solid fa-star"></i> Pinned Games</span>
-        </div>
-        <div id="fav-grid"></div>
-    </div>
-
-    <div id="recent-section">
-      <div class="section-title">
-        <span><i class="fa-solid fa-clock-rotate-left"></i> Jump Back In</span>
-        <span class="clear-history" onclick="clearRecent()">Clear History</span>
-      </div>
-      <div id="recent-grid"></div>
-    </div>
-
-    <div id="game-grid">
-      <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
-      <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
-      <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
-      <div class="skeleton"></div>
-    </div>
+    <div id="games-grid"></div>
   </main>
 
-  <div id="game-overlay">
-    <div id="overlay-header">
-      <h2 id="current-title" style="margin:0; font-size: 1.2rem;">Loading...</h2>
-      <div>
-        <button class="action-btn" onclick="toggleLightsOut()"><i class="fa-solid fa-lightbulb"></i> Lights Out</button>
-        <button class="action-btn" onclick="toggleFullScreen()"><i class="fa-solid fa-expand"></i> Fullscreen</button>
-        <button class="action-btn" id="popout-btn"><i class="fa-solid fa-arrow-up-right-from-square"></i> Pop Out</button>
-        <button class="action-btn btn-close" onclick="closeGame()"><i class="fa-solid fa-xmark"></i> Close</button>
+  <!-- Game Viewer Overlay -->
+  <div id="game-viewer">
+    <div id="viewer-toolbar">
+      <div class="toolbar-left">
+        <button class="btn btn-back" onclick="closeGame()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          Exit
+        </button>
+        <span id="current-game-title">Game Title</span>
+      </div>
+
+      <div class="toolbar-right">
+        <button class="btn btn-secondary" id="viewer-download-btn" onclick="downloadCurrentGame()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          Download
+        </button>
+        <button class="btn btn-secondary" onclick="reloadGame()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+          Restart
+        </button>
+        <button class="btn btn-primary" onclick="toggleFullscreen()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+          Fullscreen
+        </button>
       </div>
     </div>
-    <div id="game-frame-container"></div>
+    <iframe id="game-frame" src="" allowfullscreen></iframe>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/gh/u-cvlassrom-y/google@main/ruffle.js"></script>
-
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbwu_BMRRibaOXSY24jkoUI0nF6HLwbgGi3HF7As2i-DgfgA8yx5InScdW1eL3dDY0kg/exec"; 
-    let GAMES = [];
-    let isGameActive = false; 
-    let animationFrameId; 
-    let currentVortexSpeed = 3;
+    const USERNAME = "gn-math";
+    const REPO = "html";
+    const BRANCH = "main";
 
-    const sfx = {
-      open: new Audio('https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3'),
-      click: new Audio('https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3'),
-      close: new Audio('https://assets.mixkit.co/active_storage/sfx/2569/2569-preview.mp3')
-    };
-    
-    function play(name) { 
-      sfx[name].currentTime = 0; 
-      sfx[name].play().catch(e => console.log('Audio blocked')); 
+    const grid = document.getElementById("games-grid");
+    const statusMessage = document.getElementById("status-message");
+    const searchInput = document.getElementById("search-input");
+    const gameCountBadge = document.getElementById("game-count");
+    const gameFrame = document.getElementById("game-frame");
+
+    let gamesList = [];
+    let currentGame = null;
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    /* --- Web Audio API Sound Effects --- */
+    function playSound(type = "click") {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        const now = audioCtx.currentTime;
+
+        if (type === "hover") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(680, now + 0.045);
+          gain.gain.setValueAtTime(0.03, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+          osc.start(now);
+          osc.stop(now + 0.05);
+        } else if (type === "launch") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(360, now);
+          osc.frequency.exponentialRampToValueAtTime(740, now + 0.14);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+          osc.start(now);
+          osc.stop(now + 0.16);
+        } else if (type === "close") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(540, now);
+          osc.frequency.exponentialRampToValueAtTime(260, now + 0.12);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+          osc.start(now);
+          osc.stop(now + 0.14);
+        } else if (type === "download") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(600, now);
+          osc.frequency.setValueAtTime(880, now + 0.07);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.start(now);
+          osc.stop(now + 0.17);
+        } else {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(460, now);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.start(now);
+          osc.stop(now + 0.065);
+        }
+      } catch (e) {}
     }
 
-    // --- ESCAPE KEY TO CLEAR SEARCH ---
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        const searchBar = document.getElementById('search-bar');
-        if (document.activeElement === searchBar || searchBar.value !== '') {
-          searchBar.value = '';
-          filterGames();
-          searchBar.blur();
-        }
-      }
-    });
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById("sound-toggle");
+      const label = document.getElementById("sound-label");
+      const icon = document.getElementById("sound-icon");
 
-    const canvas = document.getElementById('vortex-canvas');
-    const ctx = canvas.getContext('2d');
-    let particles = [];
-    
-    function initVortex() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      particles = [];
-      for(let i=0; i<150; i++) {
-        particles.push({
-          x: Math.random() * canvas.width,
-          y: Math.random() * canvas.height,
-          z: Math.random() * canvas.width,
+      btn.classList.toggle("active", soundEnabled);
+      label.textContent = soundEnabled ? "SFX On" : "SFX Off";
+
+      if (soundEnabled) {
+        icon.innerHTML = `
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        `;
+        playSound("click");
+      } else {
+        icon.innerHTML = `
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        `;
+      }
+    }
+
+    /* --- Customization Controls (Saved in localStorage) --- */
+    function toggleCustomizePanel() {
+      playSound("click");
+      const panel = document.getElementById("customize-panel");
+      const btn = document.getElementById("customize-toggle");
+      const isOpen = panel.classList.toggle("open");
+      btn.classList.toggle("active", isOpen);
+    }
+
+    function updateTitleSize(px, save = true) {
+      document.documentElement.style.setProperty("--title-font-size", `${px}px`);
+      document.getElementById("title-size-val").textContent = `${px}px`;
+      document.getElementById("title-size-slider").value = px;
+      if (save) localStorage.setItem("arcade_title_size", px);
+    }
+
+    function updateCardSize(px, save = true) {
+      document.documentElement.style.setProperty("--card-min-width", `${px}px`);
+      const height = Math.round(Number(px) * 0.68);
+      document.documentElement.style.setProperty("--card-min-height", `${height}px`);
+      document.getElementById("card-size-val").textContent = `${px}px`;
+      document.getElementById("card-size-slider").value = px;
+      if (save) localStorage.setItem("arcade_card_size", px);
+    }
+
+    function setAccentColor(hex, swatchEl = null, save = true) {
+      document.documentElement.style.setProperty("--accent-primary", hex);
+      document.documentElement.style.setProperty("--accent-glow", `${hex}40`);
+      document.getElementById("custom-color-picker").value = hex;
+
+      document.querySelectorAll(".swatch").forEach(s => s.classList.remove("selected"));
+      if (swatchEl) {
+        swatchEl.classList.add("selected");
+      } else {
+        document.querySelectorAll(".swatch").forEach(s => {
+          if (s.style.backgroundColor && rgbToHex(s.style.backgroundColor).toLowerCase() === hex.toLowerCase()) {
+            s.classList.add("selected");
+          }
         });
       }
+      if (save) localStorage.setItem("arcade_accent_color", hex);
     }
 
-    function drawVortex() {
-      ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--bg-main');
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent');
-      ctx.fillStyle = accent;
-      
-      particles.forEach(p => {
-        p.z -= currentVortexSpeed; 
-        if(p.z <= 0) p.z = canvas.width;
-        let sx = (p.x - canvas.width/2) * (canvas.width/p.z) + canvas.width/2;
-        let sy = (p.y - canvas.height/2) * (canvas.width/p.z) + canvas.height/2;
-        let size = (1 - p.z/canvas.width) * 4;
-        ctx.globalAlpha = (1 - p.z/canvas.width);
-        ctx.beginPath();
-        ctx.arc(sx, sy, size, 0, Math.PI*2);
-        ctx.fill();
-      });
-      
-      animationFrameId = requestAnimationFrame(drawVortex);
+    function rgbToHex(rgb) {
+      const match = rgb.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);
+      if (!match) return rgb;
+      return "#" + [1, 2, 3].map(i => Number(match[i]).toString(16).padStart(2, "0")).join("");
     }
 
-    window.addEventListener('resize', initVortex);
-    
-    window.onscroll = function() {
-      const btn = document.getElementById("back-to-top");
-      if (document.body.scrollTop > 300 || document.documentElement.scrollTop > 300) {
-        btn.style.visibility = "visible";
-        btn.style.opacity = "1";
-      } else {
-        btn.style.visibility = "hidden";
-        btn.style.opacity = "0";
-      }
-    };
+    function resetCustomization() {
+      playSound("click");
+      localStorage.removeItem("arcade_title_size");
+      localStorage.removeItem("arcade_card_size");
+      localStorage.removeItem("arcade_accent_color");
+      updateTitleSize(20, false);
+      updateCardSize(245, false);
+      setAccentColor("#38bdf8", document.querySelector(".swatch"), false);
+    }
 
-    function init() {
-      const savedTheme = localStorage.getItem('vortex-theme') || 'dark';
-      document.documentElement.setAttribute('data-theme', savedTheme);
-      
-      // Load custom accent
-      const savedColor = localStorage.getItem('vortex-accent');
-      if (savedColor) {
-        applyCustomAccent(savedColor);
-        document.getElementById('color-wheel').value = savedColor;
-      }
+    function loadSavedPreferences() {
+      const savedTitle = localStorage.getItem("arcade_title_size");
+      const savedCard = localStorage.getItem("arcade_card_size");
+      const savedColor = localStorage.getItem("arcade_accent_color");
 
-      // Load speed
-      const savedSpeed = localStorage.getItem('vortex-speed');
-      if (savedSpeed) {
-        document.getElementById('speed-slider').value = savedSpeed;
-        updateVortexSpeed(savedSpeed, true);
-      }
+      if (savedTitle) updateTitleSize(savedTitle, false);
+      if (savedCard) updateCardSize(savedCard, false);
+      if (savedColor) setAccentColor(savedColor, null, false);
+    }
 
-      // Load size
-      const savedSize = localStorage.getItem('vortex-size');
-      if (savedSize) {
-        document.getElementById('size-slider').value = savedSize;
-        updateCardSize(savedSize, true);
+    /* --- GitHub Games Loader --- */
+    function getMonogram(name) {
+      const words = name.replace(/([a-z])([A-Z])/g, "$1 $2").trim().split(/[\s-_]+/);
+      if (words.length >= 2) {
+        return (words[0][0] + words[1][0]).toUpperCase();
       }
+      return name.slice(0, 2).toUpperCase();
+    }
 
-      // Load Volume
-      const savedVolume = localStorage.getItem('vortex-volume');
-      if (savedVolume !== null) {
-        document.getElementById('volume-slider').value = savedVolume;
-        updateVolume(savedVolume, true);
-      }
-      
-      document.addEventListener('click', (e) => {
-        if (!e.target.closest('.panel') && !e.target.closest('.icon-btn')) {
-          document.querySelectorAll('.panel').forEach(p => p.style.display = 'none');
+    async function fetchAllRepoFiles() {
+      // Uses Git Trees API to fetch the full file list reliably even when there are 100+ files
+      const treeRes = await fetch(`https://api.github.com/repos/${USERNAME}/${REPO}/git/trees/${BRANCH}?recursive=1`);
+      if (treeRes.ok) {
+        const treeData = await treeRes.json();
+        if (Array.isArray(treeData.tree)) {
+          return treeData.tree
+            .filter(item => item.type === "blob" && item.path.toLowerCase().endsWith(".html"))
+            .map(item => {
+              const fileName = item.path.split("/").pop();
+              return {
+                fileName,
+                path: item.path,
+                rawUrl: `https://raw.githubusercontent.com/${USERNAME}/${REPO}/${BRANCH}/${item.path}`
+              };
+            });
         }
-      });
-      
-      initVortex();
-      drawVortex(); 
-      loadGames();
-    }
-
-    function playRandom() {
-      if (GAMES.length === 0) return;
-      const randomGame = GAMES[Math.floor(Math.random() * GAMES.length)];
-      openGame(randomGame);
-    }
-
-    function togglePanel(panelId) {
-      play('click');
-      const panel = document.getElementById(panelId);
-      const isVisible = panel.style.display === 'block';
-      document.querySelectorAll('.panel').forEach(p => p.style.display = 'none');
-      if (!isVisible) panel.style.display = 'block';
-      if (panelId === 'updates-panel') document.getElementById('update-badge').style.display = 'none';
-    }
-
-    function toggleTheme() {
-      play('click');
-      const html = document.documentElement;
-      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      html.setAttribute('data-theme', next);
-      localStorage.setItem('vortex-theme', next);
-    }
-
-    // --- PERSONALIZATION LOGIC ---
-    function applyCustomAccent(hexColor) {
-      document.documentElement.style.setProperty('--accent', hexColor);
-    }
-
-    function saveCustomAccent(hexColor) {
-      play('click');
-      localStorage.setItem('vortex-accent', hexColor);
-    }
-
-    function updateVolume(val, onLoad = false) {
-      const vol = val / 100;
-      sfx.open.volume = vol;
-      sfx.click.volume = vol;
-      sfx.close.volume = vol;
-      document.getElementById('volume-label').innerText = val + '%';
-      if (!onLoad) {
-        localStorage.setItem('vortex-volume', val);
       }
+
+      // Fallback to Contents API
+      const contentsRes = await fetch(`https://api.github.com/repos/${USERNAME}/${REPO}/contents/`);
+      if (!contentsRes.ok) throw new Error("Failed to connect to GitHub API");
+      const files = await contentsRes.json();
+      return files
+        .filter(file => file.type === "file" && file.name.toLowerCase().endsWith(".html"))
+        .map(file => ({
+          fileName: file.name,
+          path: file.name,
+          rawUrl: file.download_url
+        }));
     }
 
-    function updateVortexSpeed(val, onLoad = false) {
-      currentVortexSpeed = parseInt(val);
-      let label = "Normal";
-      if (currentVortexSpeed === 0) label = "Paused";
-      else if (currentVortexSpeed > 5) label = "Fast";
-      else if (currentVortexSpeed < 3) label = "Slow";
-      
-      document.getElementById('speed-label').innerText = label;
-      if (!onLoad) localStorage.setItem('vortex-speed', val);
-    }
-
-    function updateCardSize(val, onLoad = false) {
-      document.documentElement.style.setProperty('--card-size', val + 'px');
-      let label = "Medium";
-      if (val <= 180) label = "Small";
-      else if (val >= 260) label = "Large";
-      
-      document.getElementById('size-label').innerText = label;
-      if (!onLoad) localStorage.setItem('vortex-size', val);
-    }
-
-    async function loadGames() {
+    async function fetchGames() {
       try {
-        const response = await fetch(API_URL);
-        const data = await response.json();
-        GAMES = data.sort((a, b) => (a.Name || a.name || "").localeCompare(b.Name || b.name));
-        document.getElementById('game-count').innerText = `${GAMES.length} Games Available`;
-        renderGames(GAMES);
-        renderRecent();
-        renderFavs();
-        checkUpdates(GAMES);
-      } catch (e) {
-        document.getElementById('game-grid').innerHTML = '<div style="grid-column: 1/-1; text-align:center; color:#ef4444;">Vortex Connection Lost.</div>';
+        const htmlFiles = await fetchAllRepoFiles();
+
+        gamesList = htmlFiles
+          .filter(file => file.fileName.toLowerCase() !== "index.html")
+          .map(file => ({
+            cleanName: file.fileName.replace(/\.html$/i, ""),
+            fileName: file.fileName,
+            rawUrl: file.rawUrl
+          }))
+          .sort((a, b) => a.cleanName.localeCompare(b.cleanName));
+
+        statusMessage.style.display = "none";
+        gameCountBadge.textContent = `${gamesList.length} ${gamesList.length === 1 ? "Game" : "Games"}`;
+        renderGames(gamesList);
+      } catch (error) {
+        statusMessage.innerHTML = `<span>Unable to load library. Please check your connection or repository visibility.</span>`;
+        console.error(error);
       }
     }
 
-    function checkUpdates(fetchedGames) {
-      const savedGamesList = JSON.parse(localStorage.getItem('vortex-saved-games') || '[]');
-      const updatesListEl = document.getElementById('updates-list');
-      if (savedGamesList.length > 0) {
-        const newGames = fetchedGames.filter(fg => !savedGamesList.includes(fg.Name || fg.name));
-        if (newGames.length > 0) {
-          document.getElementById('update-badge').style.display = 'block';
-          updatesListEl.innerHTML = newGames.map(g => `
-            <div class="update-item">Hey, <span>${g.Name || g.name}</span> was added! Go check it out.</div>
-          `).join('');
-        }
-      }
-      localStorage.setItem('vortex-saved-games', JSON.stringify(fetchedGames.map(g => g.Name || g.name)));
-    }
+    function renderGames(games) {
+      grid.innerHTML = "";
 
-    function renderGames(list, query = "") {
-      const grid = document.getElementById('game-grid');
-      grid.innerHTML = '';
-      if (list.length === 0) {
-        grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding: 40px; color: var(--text-muted); font-size: 1.1rem;"><i class="fa-solid fa-face-frown" style="font-size: 2rem; display: block; margin-bottom: 10px;"></i> No games found.</div>';
+      if (games.length === 0) {
+        statusMessage.style.display = "flex";
+        statusMessage.innerHTML = `<span>No games found matching your search.</span>`;
         return;
       }
-      list.forEach((game, index) => {
-          const card = createCard(game, query);
-          grid.appendChild(card);
-          setTimeout(() => card.classList.add('visible'), index * 50);
+
+      statusMessage.style.display = "none";
+
+      games.forEach(game => {
+        const card = document.createElement("div");
+        card.className = "game-card";
+        card.onmouseenter = () => playSound("hover");
+
+        card.innerHTML = `
+          <div class="card-top">
+            <div class="game-avatar">${getMonogram(game.cleanName)}</div>
+            <div class="card-actions">
+              <button class="download-btn" title="Download ${game.fileName}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+              </button>
+              <div class="play-pill">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+                Play
+              </div>
+            </div>
+          </div>
+          <div class="game-title">${game.cleanName}</div>
+        `;
+
+        const dlBtn = card.querySelector(".download-btn");
+        dlBtn.onclick = (e) => {
+          e.stopPropagation();
+          downloadGame(game);
+        };
+
+        card.onclick = () => launchGame(game);
+        grid.appendChild(card);
       });
     }
 
-    function createCard(game, query = "") {
-      const name = game.Name || game.name;
-      const isFav = JSON.parse(localStorage.getItem('vortex-favs') || '[]').includes(name);
-      
-      let displayTitle = name;
-      if (query) {
-          const regex = new RegExp(`(${query})`, 'gi');
-          displayTitle = name.replace(regex, '<span class="highlight">$1</span>');
+    async function downloadGame(game) {
+      playSound("download");
+      try {
+        const res = await fetch(game.rawUrl);
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = game.fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      } catch (err) {
+        window.open(game.rawUrl, "_blank");
       }
-
-      const card = document.createElement('div');
-      card.className = 'game-card';
-      card.setAttribute('data-name', name);
-      card.innerHTML = `
-        <i class="fa-solid fa-star fav-star ${isFav ? 'active' : ''}" onclick="toggleFav(event, '${name}')"></i>
-        <div class="game-img-wrapper">
-          <img src="${game.Image || game.img || 'https://via.placeholder.com/300x200'}" class="game-img" loading="lazy">
-          <div class="play-overlay"><div class="play-btn-icon"><i class="fa-solid fa-play"></i></div></div>
-        </div>
-        <div class="game-info">${displayTitle}</div>`;
-      card.onclick = () => { play('click'); openGame(game); };
-      return card;
     }
 
-    function toggleFav(e, name) {
-        e.stopPropagation();
-        play('click');
-        let favs = JSON.parse(localStorage.getItem('vortex-favs') || '[]');
-        if (favs.includes(name)) favs = favs.filter(n => n !== name);
-        else favs.push(name);
-        localStorage.setItem('vortex-favs', JSON.stringify(favs));
-        
-        document.querySelectorAll(`.game-card[data-name="${name}"] .fav-star`).forEach(star => {
-            star.classList.toggle('active');
-        });
-
-        renderFavs(); 
+    function downloadCurrentGame() {
+      if (currentGame) downloadGame(currentGame);
     }
 
-    function renderFavs() {
-        const favNames = JSON.parse(localStorage.getItem('vortex-favs') || '[]');
-        const section = document.getElementById('fav-section');
-        const grid = document.getElementById('fav-grid');
-        grid.innerHTML = '';
-        if (favNames.length === 0) { section.style.display = 'none'; return; }
-        section.style.display = 'block';
-        favNames.forEach(name => {
-            const game = GAMES.find(g => (g.Name || g.name) === name);
-            if (game) {
-                const card = createCard(game);
-                grid.appendChild(card);
-                card.classList.add('visible');
-            }
-        });
-    }
-
-    function renderRecent() {
-      const recentNames = JSON.parse(localStorage.getItem('vortex-recent') || '[]');
-      const section = document.getElementById('recent-section');
-      const grid = document.getElementById('recent-grid');
-      grid.innerHTML = '';
-      if (recentNames.length === 0) { section.style.display = 'none'; return; }
-      section.style.display = 'block';
-      recentNames.forEach(name => {
-        const game = GAMES.find(g => (g.Name || g.name) === name);
-        if (game) {
-            const card = createCard(game);
-            grid.appendChild(card);
-            card.classList.add('visible');
-        }
-      });
-    }
-
-    function addToRecent(name) {
-      let recent = JSON.parse(localStorage.getItem('vortex-recent') || '[]');
-      recent = recent.filter(n => n !== name);
-      recent.unshift(name);
-      if (recent.length > 5) recent.pop(); 
-      localStorage.setItem('vortex-recent', JSON.stringify(recent));
-      renderRecent();
-    }
-
-    function clearRecent() {
-      play('click');
-      localStorage.removeItem('vortex-recent');
-      renderRecent();
-    }
-
-    const overlay = document.getElementById('game-overlay');
-    const frameContainer = document.getElementById('game-frame-container');
-
-    function toggleLightsOut() {
-        overlay.classList.toggle('lights-out');
-        document.getElementById('overlay-header').style.opacity = overlay.classList.contains('lights-out') ? '0.1' : '1';
-    }
-
-    function openGame(game) {
-      play('open');
-      isGameActive = true; 
-      cancelAnimationFrame(animationFrameId); 
-      document.getElementById('site-header').style.opacity = '0';
-      
-      addToRecent(game.Name || game.name);
-      document.getElementById('current-title').innerText = game.Name || game.name;
-      overlay.style.display = 'flex';
-      frameContainer.innerHTML = '';
-      const url = game.URL || game.url;
-      if (url.toLowerCase().endsWith('.swf')) {
-        const player = window.RufflePlayer.newest().createPlayer();
-        frameContainer.appendChild(player);
-        player.load(url);
-        player.style.width = player.style.height = "100%";
-      } else {
-        const iframe = document.createElement('iframe');
-        iframe.src = url; iframe.allow = "autoplay; fullscreen; keyboard-focus";
-        frameContainer.appendChild(iframe);
-      }
-      document.getElementById('popout-btn').onclick = () => window.open(url, '_blank');
+    function launchGame(game) {
+      playSound("launch");
+      currentGame = game;
+      document.getElementById("current-game-title").textContent = game.cleanName;
+      gameFrame.src = game.rawUrl;
+      document.getElementById("game-viewer").style.display = "flex";
+      document.body.style.overflow = "hidden";
     }
 
     function closeGame() {
-      play('close');
-      isGameActive = false; 
-      overlay.style.display = 'none';
-      overlay.classList.remove('lights-out');
-      document.getElementById('overlay-header').style.opacity = '1';
-      document.getElementById('site-header').style.opacity = '1';
-      frameContainer.innerHTML = '';
-      if (document.fullscreenElement) document.exitFullscreen();
-      drawVortex(); 
+      playSound("close");
+      document.getElementById("game-viewer").style.display = "none";
+      gameFrame.src = "";
+      currentGame = null;
+      document.body.style.overflow = "";
     }
 
-    function filterGames() {
-      const query = document.getElementById('search-bar').value.toLowerCase();
-      const recentSection = document.getElementById('recent-section');
-      const favSection = document.getElementById('fav-section');
-      
-      const filtered = GAMES.filter(g => (g.Name || g.name || "").toLowerCase().includes(query));
-      
-      if (query.trim() === "") {
-          favSection.style.display = JSON.parse(localStorage.getItem('vortex-favs') || '[]').length ? 'block' : 'none';
-          recentSection.style.display = JSON.parse(localStorage.getItem('vortex-recent') || '[]').length ? 'block' : 'none';
-          document.getElementById('game-count').innerText = `${GAMES.length} Games Available`;
-      } else {
-          favSection.style.display = 'none';
-          recentSection.style.display = 'none';
-          document.getElementById('game-count').innerText = `${filtered.length} Games Found`;
+    function reloadGame() {
+      playSound("click");
+      if (gameFrame.src) {
+        gameFrame.src = gameFrame.src;
       }
-      
-      renderGames(filtered, query);
     }
 
-    function toggleFullScreen() {
-      if (!document.fullscreenElement) frameContainer.requestFullscreen();
-      else document.exitFullscreen();
+    function toggleFullscreen() {
+      playSound("click");
+      if (gameFrame.requestFullscreen) {
+        gameFrame.requestFullscreen();
+      } else if (gameFrame.webkitRequestFullscreen) {
+        gameFrame.webkitRequestFullscreen();
+      }
     }
 
-    init();
+    searchInput.addEventListener("input", (e) => {
+      const query = e.target.value.toLowerCase();
+      const filtered = gamesList.filter(g => g.cleanName.toLowerCase().includes(query));
+      renderGames(filtered);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && document.getElementById("game-viewer").style.display === "flex") {
+        closeGame();
+      }
+    });
+
+    loadSavedPreferences();
+    fetchGames();
   </script>
 </body>
 </html>
